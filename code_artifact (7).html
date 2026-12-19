@@ -1,0 +1,3458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>音楽の科学研究所（音のラボ）</title>
+  <style>
+    /* =========================================
+       完全自己完結型 CSS（外部CDN・外部フォント不使用）
+       ========================================= */
+    :root {
+      --bg-base: #f0f9ff;
+      --bg-dot: #bae6fd;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --sky: #0ea5e9;
+      --sky-light: #e0f2fe;
+      --pink: #ec4899;
+      --pink-light: #fce7f3;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --emerald: #10b981;
+      --emerald-light: #d1fae5;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --orange: #f97316;
+      --orange-light: #ffedd5;
+      --rose: #f43f5e;
+      --rose-light: #ffe4e6;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-card: 0 8px 20px rgba(15, 23, 42, 0.06);
+      --shadow-pop: 0 4px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: none;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #bae6fd;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);
+      color: #fff;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    /* タブナビゲーション */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--slate-100);
+      padding: 5px;
+      border-radius: 16px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-btn.active-draw {
+      background: var(--sky);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(14, 165, 233, 0.35);
+    }
+
+    .tab-btn.active-see {
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .tab-btn.active-box {
+      background: var(--pink);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(236, 72, 153, 0.35);
+    }
+
+    /* メインコンテナ */
+    .main-container {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      border: 4px solid var(--slate-200);
+    }
+
+    .card-sky { border-color: #bae6fd; }
+    .card-purple { border-color: #ddd6fe; }
+    .card-amber { border-color: #fde68a; }
+    .card-emerald { border-color: #a7f3d0; }
+    .card-orange { border-color: #fed7aa; }
+    .card-pink { border-color: #fbcfe8; }
+
+    .banner {
+      background: linear-gradient(90deg, #e0f2fe, #ede9fe);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-xl);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .banner-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #38bdf8;
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* グリッド */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-sky { background: var(--sky-light); color: #0369a1; }
+    .badge-purple { background: var(--purple-light); color: #6d28d9; }
+    .badge-pink { background: var(--pink-light); color: #be185d; }
+    .badge-orange { background: var(--orange-light); color: #c2410c; }
+
+    /* キャンバス枠 */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--slate-900);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 4px solid var(--slate-800);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .canvas-wrap.light {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .canvas-wrap.scope {
+      aspect-ratio: auto;
+      height: 240px;
+    }
+
+    .canvas-wrap.capture {
+      aspect-ratio: auto;
+      height: 160px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .touch-crosshair {
+      cursor: crosshair;
+    }
+
+    .canvas-label-top,
+    .canvas-label-bottom {
+      position: absolute;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(125, 211, 252, 0.85);
+      pointer-events: none;
+    }
+    .canvas-label-top { top: 8px; }
+    .canvas-label-bottom { bottom: 8px; }
+
+    /* ボタン共通（ポップ立体スタイル） */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      box-shadow: var(--shadow-pop);
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-lg {
+      padding: 13px 22px;
+      font-size: 16px;
+      border-radius: 16px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-sky { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+    .btn-sky-soft { background: #e0f2fe; color: #0369a1; }
+    .btn-pink { background: linear-gradient(180deg, #f472b6, #e11d48); color: #fff; }
+    .btn-pink-soft { background: #fce7f3; color: #be185d; }
+    .btn-emerald { background: linear-gradient(180deg, #34d399, #059669); color: #fff; }
+    .btn-emerald-soft { background: #d1fae5; color: #047857; }
+    .btn-amber { background: linear-gradient(180deg, #fbbf24, #d97706); color: #fff; }
+    .btn-amber-soft { background: #fef3c7; color: #b45309; }
+    .btn-purple-soft { background: #ede9fe; color: #6d28d9; }
+    .btn-rose { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; }
+    .btn-slate { background: linear-gradient(180deg, #64748b, #334155); color: #fff; }
+    .btn-slate-soft { background: #e2e8f0; color: #334155; }
+    .btn-white { background: #ffffff; color: #334155; border: 2px solid #e2e8f0; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ml-auto { margin-left: auto; }
+
+    /* 倍音ON/OFFトグルグリッド */
+    .harm-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      margin-top: 8px;
+    }
+
+    .harm-toggle-btn {
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+      background: #e2e8f0;
+      color: #64748b;
+      opacity: 0.65;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .harm-toggle-btn.is-on {
+      background: linear-gradient(180deg, #a78bfa, #7c3aed);
+      border-color: #6d28d9;
+      color: #ffffff;
+      opacity: 1;
+      box-shadow: 0 2px 0 #5b21b6;
+    }
+
+    .harm-toggle-btn.is-on.is-fundamental {
+      background: linear-gradient(180deg, #f472b6, #db2777);
+      border-color: #be185d;
+      box-shadow: 0 2px 0 #9d174d;
+    }
+
+    .harm-toggle-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    @media (max-width: 520px) {
+      .harm-toggle-grid {
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+      }
+      .harm-toggle-btn {
+        font-size: 11px;
+        padding: 5px 0;
+      }
+    }
+
+    .harm-status-msg {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #f5f3ff;
+      border: 2px solid #ddd6fe;
+      color: #5b21b6;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* エクスポートバー */
+    .export-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .export-bar.orange {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .export-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      margin-right: 4px;
+    }
+    .export-bar.orange .export-label { color: #c2410c; }
+
+    /* スライダー */
+    .slider-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    input[type="range"].pop-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].pop-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--sky);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    input[type="range"].pop-slider.orange::-webkit-slider-thumb { background: var(--orange); }
+    input[type="range"].pop-slider.pink::-webkit-slider-thumb { background: var(--pink); }
+
+    /* ミニ鍵盤 */
+    .piano-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .piano-key {
+      height: 82px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+      transition: transform 0.06s ease, background-color 0.06s ease;
+      user-select: none;
+    }
+
+    .piano-key.active {
+      transform: translateY(4px);
+      background: #fde047 !important;
+      box-shadow: 0 1px 0 #ca8a04 !important;
+    }
+
+    @media (max-width: 520px) {
+      .piano-key {
+        height: 68px;
+        font-size: 11px;
+        padding-bottom: 8px;
+      }
+    }
+
+    /* ステータスバー & セレクト */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .status-dot.on { background: #10b981; animation: pulse 1.2s infinite; }
+    .status-dot.demo { background: #0ea5e9; animation: pulse 1.2s infinite; }
+    .status-dot.err { background: #f43f5e; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    select.pop-select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid #bae6fd;
+      background: #fff;
+      color: #0369a1;
+      outline: none;
+    }
+
+    /* オシロスコープ自動調整コントロール＆情報バッジ */
+    .scope-controls-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 2px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .scope-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #0f172a;
+      color: #34d399;
+      border: 2px solid #059669;
+    }
+
+    .info-pill.sub {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
+    .info-pill.muted {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .manual-zoom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .manual-zoom-wrap label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #047857;
+      white-space: nowrap;
+    }
+
+    /* 録音オーバーレイ & プログレスバー */
+    .rec-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(244, 63, 94, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .rec-pill {
+      background: #e11d48;
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.4);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 2px;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fb7185, #fb923c);
+      transition: width 0.06s linear;
+    }
+
+    /* おとボックスグリッド */
+    .saved-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .saved-card {
+      background: #fdf2f8;
+      border: 2px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saved-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .saved-thumb {
+      width: 100%;
+      height: 54px;
+      background: #0f172a;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: #fdf2f8;
+      border: 2px dashed #f9a8d4;
+      border-radius: 16px;
+      color: #db2777;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-box {
+      background: #fff;
+      border: 4px solid #6ee7b7;
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: #047857;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-input:focus {
+      border-color: #10b981;
+    }
+
+    /* トースト通知バー（下部） */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+    }
+
+    .toast.is-error {
+      background: #be123c;
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎵</div>
+        <div>
+          <h1 class="brand-title">🎵 音楽の科学研究所</h1>
+          <p class="brand-sub">おとをかいて・みて・あそぼう！</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="モードきりかえ">
+        <button type="button" id="tab-draw" class="tab-btn active-draw" role="tab" aria-selected="true">
+          <span>🎨</span><span>音をかく</span>
+        </button>
+        <button type="button" id="tab-see" class="tab-btn" role="tab" aria-selected="false">
+          <span>🎤</span><span>音をみる</span>
+        </button>
+        <button type="button" id="tab-box" class="tab-btn" role="tab" aria-selected="false">
+          <span>📦</span><span>きろく</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main-container">
+
+    <!-- =====================================
+         モード1: 『音をかく』モード
+         ===================================== -->
+    <section id="panel-draw" style="display:flex; flex-direction:column; gap:20px;">
+      <div class="banner">
+        <div class="banner-icon" aria-hidden="true">💡</div>
+        <div>
+          <span style="color:#0284c7;">「① はけいをかく」</span>か
+          <span style="color:#7c3aed;">「② ばいおんをつくる」</span>をうごかすと、
+          おたがいにれんどうして<span style="color:#db2777;">ねいろ</span>がかわるよ！
+        </div>
+      </div>
+
+      <!-- 2種類の入力エリア -->
+      <div class="grid-2">
+        <!-- ① 手書き波形キャンバス -->
+        <div class="card card-sky">
+          <div class="card-header">
+            <h2 class="card-title" style="color:#0284c7;">✏️ ① はけいをかく（1しゅうき）</h2>
+            <span class="badge badge-sky">ゆびやマウスでなぞろう</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="draw-canvas" class="touch-crosshair"></canvas>
+            <div class="canvas-label-top">＋（たかい）</div>
+            <div class="canvas-label-bottom">－（ひくい）</div>
+          </div>
+
+          <div class="btn-row">
+            <span style="font-size:12px; font-weight:800; color:#64748b;">おてほん：</span>
+            <button type="button" class="btn btn-sky-soft btn-sm preset-btn" data-preset="sine">〜 サイン波</button>
+            <button type="button" class="btn btn-amber-soft btn-sm preset-btn" data-preset="sawtooth">◿ のこぎり波</button>
+            <button type="button" class="btn btn-emerald-soft btn-sm preset-btn" data-preset="triangle">△ 三角波</button>
+            <button type="button" class="btn btn-pink-soft btn-sm preset-btn" data-preset="square">⊓ くけい波</button>
+            <button type="button" id="btn-clear-wave" class="btn btn-slate-soft btn-sm ml-auto">🧹 リセット</button>
+          </div>
+        </div>
+
+        <!-- ② 倍音スペクトル -->
+        <div class="card card-purple">
+          <div class="card-header">
+            <h2 class="card-title" style="color:#7c3aed;">📊 ② ばいおんをつくる（1〜16ばいおん）</h2>
+            <span class="badge badge-purple">ぼうをドラッグ・クリック</span>
+          </div>
+
+          <div class="canvas-wrap light">
+            <canvas id="harmonics-canvas" class="touch-crosshair"></canvas>
+          </div>
+
+          <!-- 1〜16倍音の個別ON/OFFトグルボタン -->
+          <div id="harmonic-toggles" class="harm-toggle-grid" aria-label="ばいおんオンオフボタン"></div>
+
+          <!-- 小学生向けミニメッセージ -->
+          <div id="harmonic-status-msg" class="harm-status-msg">
+            <span>🎵</span><span>1ばいおんだけ：きれいな「ポー」のおとだよ！</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-harm-all-on" class="btn btn-purple-soft btn-sm">ぜんぶ ON</button>
+            <button type="button" id="btn-harm-all-off" class="btn btn-slate-soft btn-sm">ぜんぶ OFF</button>
+            <button type="button" id="btn-harm-step" class="btn btn-amber btn-sm">▶ 1つずつ たす♪</button>
+            <button type="button" id="btn-reset-harmonics" class="btn btn-pink-soft btn-sm ml-auto">↺ 1だけにする</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 再生・音高・ミニ鍵盤・エクスポート -->
+      <div class="card card-amber">
+        <div class="btn-row" style="margin-top:0; margin-bottom:14px;">
+          <button type="button" id="btn-toggle-play" class="btn btn-pink btn-lg">
+            <span>▶</span><span>ならす</span>
+          </button>
+          <button type="button" id="btn-save-drawn" class="btn btn-emerald btn-lg">
+            <span>📦</span><span>きろくに保存</span>
+          </button>
+          <button type="button" id="btn-export-draw-wav" class="btn btn-amber btn-lg">
+            <span>🔊</span><span>音声WAV保存</span>
+          </button>
+        </div>
+
+        <div class="grid-2" style="gap:14px;">
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>🎵 おとのたかさ（110Hz〜880Hz）</span>
+              <span id="freq-display" style="color:#0284c7;">440 Hz（A4 / ラ）</span>
+            </div>
+            <input type="range" id="freq-slider" class="pop-slider" min="110" max="880" step="0.5" value="440">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>🔈 おとの大きさ（ボリューム）</span>
+              <span id="vol-display" style="color:#e11d48;">40 %</span>
+            </div>
+            <input type="range" id="volume-slider" class="pop-slider pink" min="0" max="1" step="0.05" value="0.4">
+          </div>
+        </div>
+
+        <!-- ミニ鍵盤（ド〜たかいド） -->
+        <div id="piano-keys" class="piano-grid" aria-label="ミニけんばん"></div>
+
+        <!-- エクスポート・インポートバー -->
+        <div class="export-bar">
+          <span class="export-label">💾 ほぞん・よみこみ：</span>
+          <button type="button" id="btn-export-draw-png" class="btn btn-white btn-sm">🖼️ 波形PNG保存</button>
+          <button type="button" id="btn-export-draw-json" class="btn btn-white btn-sm">📄 JSON保存</button>
+          <button type="button" id="btn-export-draw-csv" class="btn btn-white btn-sm">📊 CSV保存</button>
+          <button type="button" id="btn-import-json-trigger" class="btn btn-sky-soft btn-sm ml-auto">📂 JSONよみこみ</button>
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         モード2: 『音をみる』モード（オシロスコープ）
+         ===================================== -->
+    <section id="panel-see" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+      <div class="card card-emerald">
+        <div class="card-header">
+          <h2 class="card-title" style="color:#059669;">📡 リアルタイム おとしらべ（オシロスコープ）</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="btn-start-mic" class="btn btn-emerald">🎤 スタート（マイク）</button>
+            <button type="button" id="btn-start-demo" class="btn btn-sky">🎶 デモのおと</button>
+            <button type="button" id="btn-stop-scope" class="btn btn-slate-soft">⏹ ストップ</button>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <div style="display:flex; align-items:center; font-size:13px; font-weight:700; color:#475569;">
+            <span id="scope-status-dot" class="status-dot"></span>
+            <span id="scope-status-text">とまっています（「スタート」か「デモのおと」をおしてね）</span>
+          </div>
+          <div id="demo-selector" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label for="demo-wave-select" style="font-size:12px; font-weight:800; color:#475569;">デモおんげん：</label>
+            <select id="demo-wave-select" class="pop-select">
+              <option value="sine">サイン波</option>
+              <option value="sawtooth">のこぎり波</option>
+              <option value="clarinet">クラリネット風</option>
+              <option value="violin">バイオリン風</option>
+              <option value="bell">鈴の音</option>
+            </select>
+            <span style="font-size:12px; font-weight:800; color:#475569;">たかさ：</span>
+            <button type="button" class="btn btn-sky-soft btn-sm demo-pitch-btn" data-freq="261.63">ド</button>
+            <button type="button" class="btn btn-sky-soft btn-sm demo-pitch-btn" data-freq="329.63">ミ</button>
+            <button type="button" class="btn btn-sky btn-sm demo-pitch-btn" data-freq="440">ラ</button>
+            <button type="button" class="btn btn-sky-soft btn-sm demo-pitch-btn" data-freq="523.25">たかいド</button>
+          </div>
+        </div>
+
+        <!-- 3〜4周期 自動調整＆手動ズームバー -->
+        <div class="scope-controls-box">
+          <button type="button" id="btn-auto-zoom" class="btn btn-emerald" aria-pressed="true">
+            🎯 3〜4しゅうき 自動調整：ON
+          </button>
+          <div class="manual-zoom-wrap">
+            <label for="scope-zoom-slider">ひょうじはば：</label>
+            <input type="range" id="scope-zoom-slider" class="pop-slider" min="5" max="60" step="0.5" value="16" disabled>
+            <span id="scope-zoom-val" style="font-size:12px; font-weight:800; color:#047857; min-width:52px; text-align:right;">16.0 ms</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap scope">
+          <canvas id="scope-canvas"></canvas>
+          <div id="rec-overlay" class="rec-overlay hidden">
+            <div id="rec-countdown-text" class="rec-pill">⏺ ろくおんちゅう... 3.0</div>
+          </div>
+        </div>
+
+        <!-- リアルタイム周波数・表示周期 情報バッジ -->
+        <div class="scope-badges">
+          <span id="badge-detected-freq" class="info-pill muted">🎵 おとを だしてみてね…</span>
+          <span id="badge-window-info" class="info-pill sub">⏱️ ひょうじ：3.5 しゅうき / -- ms</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-record-3s" class="btn btn-rose btn-lg">⏺ 3びょう ろくおん</button>
+          <span style="font-size:13px; font-weight:700; color:#64748b;">
+            3びょうかんのおとをキャッチして、下のわくから「1しゅうき」をぬきだせるよ！
+          </span>
+        </div>
+
+        <div id="rec-progress-wrap" class="progress-wrap hidden">
+          <div id="rec-progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- キャプチャ＆1周期切り出しパネル -->
+      <div id="capture-panel" class="card card-orange hidden">
+        <div class="card-header">
+          <h3 class="card-title" style="color:#ea580c;">✂️ キャッチしたはけいから「1しゅうき」をぬきだそう！</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="btn-cap-auto-zoom" class="btn btn-emerald btn-sm" aria-pressed="true">🎯 3〜4しゅうき 自動調整</button>
+            <button type="button" id="btn-cap-full-view" class="btn btn-slate-soft btn-sm" aria-pressed="false">🔭 ぜんぶ みる</button>
+            <button type="button" id="btn-auto-detect" class="btn btn-amber btn-sm">✨ おまかせ自動検出</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:6px;">
+          ① ろくおんしたはけい（オレンジのわくをドラッグするか、スライダーでえらんでね）
+        </div>
+        <div class="canvas-wrap capture">
+          <canvas id="capture-canvas" class="touch-crosshair"></canvas>
+        </div>
+
+        <!-- キャプチャ周波数・表示周期 情報バッジ -->
+        <div class="scope-badges" style="margin-bottom:8px;">
+          <span id="badge-cap-freq" class="info-pill muted">🎵 おとを ろくおんすると じどうで けんしゅつするよ！</span>
+          <span id="badge-cap-window" class="info-pill sub">⏱️ ひょうじ：-- しゅうき / -- ms</span>
+        </div>
+
+        <div class="grid-2" style="gap:12px; margin-top:12px;">
+          <div class="slider-box" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="slider-header" style="color:#9a3412;">
+              <span>はじまりのいち</span>
+              <span id="crop-start-val">0</span>
+            </div>
+            <input type="range" id="crop-start-slider" class="pop-slider orange" min="0" max="1000" value="0">
+          </div>
+          <div class="slider-box" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="slider-header" style="color:#9a3412;">
+              <span>1しゅうきのながさ（ズーム）</span>
+              <span id="crop-len-val">200</span>
+            </div>
+            <input type="range" id="crop-len-slider" class="pop-slider pink" min="32" max="1200" value="200">
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; margin-top:14px;">
+          <div style="flex:1; min-width:240px; background:#0f172a; border-radius:16px; border:4px solid #fdba74; padding:10px;">
+            <div style="font-size:11px; font-weight:700; color:#fdba74; margin-bottom:6px;">② ぬきだした1しゅうきのプレビュー</div>
+            <div style="height:90px; width:100%;">
+              <canvas id="crop-preview-canvas"></canvas>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" id="btn-play-crop" class="btn btn-amber-soft btn-sm">▶ 1しゅうき きく</button>
+              <button type="button" id="btn-play-raw" class="btn btn-emerald-soft btn-sm">▶ ろくおんぜんぶ きく</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; justify-content:center; min-width:240px;">
+            <button type="button" id="btn-send-to-draw" class="btn btn-sky btn-lg">🎨 『音をかく』におくる</button>
+            <button type="button" id="btn-save-captured" class="btn btn-emerald">📦 きろくに保存</button>
+          </div>
+        </div>
+
+        <div class="export-bar orange">
+          <span class="export-label">💾 ほぞん：</span>
+          <button type="button" id="btn-export-capture-png" class="btn btn-white btn-sm">🖼️ PNG保存</button>
+          <button type="button" id="btn-export-capture-json" class="btn btn-white btn-sm">📄 JSON保存</button>
+          <button type="button" id="btn-export-capture-wav-raw" class="btn btn-white btn-sm">🔊 WAV保存（ろくおん）</button>
+          <button type="button" id="btn-export-capture-wav-loop" class="btn btn-white btn-sm">🔊 WAV保存（1しゅうき）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         モード3: 『きろく』モード
+         ===================================== -->
+    <section id="panel-box" class="hidden card card-pink">
+      <div class="card-header">
+        <h2 class="card-title" style="color:#db2777;">📦 きろく（マイおとリスト）</h2>
+        <span id="saved-count-badge" class="badge badge-pink">0 こ ほぞんちゅう</span>
+      </div>
+
+      <div id="saved-list" class="saved-grid"></div>
+      <div id="saved-empty" class="empty-box">
+        🎵 まだほぞんされたおとはないよ。『音をかく』や『音をみる』から「きろくに保存」をおしてね！
+      </div>
+    </section>
+  </main>
+
+  <!-- 名前をつけて保存モーダル -->
+  <div id="save-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+    <div class="modal-box">
+      <h3 id="save-modal-title">🏷️ おとになまえをつけよう！</h3>
+      <input type="text" id="save-name-input" class="modal-input" maxlength="20" placeholder="例：わたしのこえ、ふしぎなおと">
+      <div style="display:flex; gap:10px;">
+        <button type="button" id="btn-cancel-save" class="btn btn-slate-soft" style="flex:1;">やめる</button>
+        <button type="button" id="btn-confirm-save" class="btn btn-emerald" style="flex:1;">ほぞんする！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <footer class="app-footer">
+    音楽の科学研究所（音のラボ） — たのしくおとのしくみをまなぼう！
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // ヘルパー関数（DOM要素の安全な取得）
+      // =========================================================
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      // =========================================================
+      // 定数・状態管理
+      // =========================================================
+      const WAVE_SAMPLES = 256;
+      const NUM_HARMONICS = 16;
+      const STORAGE_KEY = 'oto_no_lab_saved_v4';
+
+      const PIANO_NOTES = [
+        { label: 'ド', note: 'C4', freq: 261.63, bg: '#fff1f2', border: '#fda4af', color: '#be123c' },
+        { label: 'レ', note: 'D4', freq: 293.66, bg: '#fff7ed', border: '#fdba74', color: '#c2410c' },
+        { label: 'ミ', note: 'E4', freq: 329.63, bg: '#fffbeb', border: '#fcd34d', color: '#b45309' },
+        { label: 'ファ', note: 'F4', freq: 349.23, bg: '#ecfdf5', border: '#6ee7b7', color: '#047857' },
+        { label: 'ソ', note: 'G4', freq: 392.00, bg: '#f0f9ff', border: '#7dd3fc', color: '#0369a1' },
+        { label: 'ラ', note: 'A4', freq: 440.00, bg: '#eef2ff', border: '#a5b4fc', color: '#4338ca' },
+        { label: 'シ', note: 'B4', freq: 493.88, bg: '#faf5ff', border: '#d8b4fe', color: '#7e22ce' },
+        { label: 'ド', note: 'C5', freq: 523.25, bg: '#fdf2f8', border: '#f9a8d4', color: '#be185d' },
+      ];
+
+      const state = {
+        wave: new Float32Array(WAVE_SAMPLES),         // ON倍音の合成波形（実線表示＆再生用）
+        originalWave: new Float32Array(WAVE_SAMPLES), // 全倍音の合成波形（点線比較用）
+        harmReal: new Float32Array(NUM_HARMONICS),    // 1〜16倍音のcos係数（位相保持）
+        harmImag: new Float32Array(NUM_HARMONICS),    // 1〜16倍音のsin係数（位相保持）
+        harmonics: new Float32Array(NUM_HARMONICS),   // 振幅（0〜1表示用）
+        harmonicsEnabled: new Array(NUM_HARMONICS).fill(true),
+        isSteppingHarmonics: false,
+        isPlaying: false,
+        freq: 440,
+        volume: 0.4,
+        savedSounds: [],
+        pendingSaveSource: 'drawn',
+        scopeMode: 'stopped', // 'stopped' | 'mic' | 'demo'
+        demoFreq: 440,
+        isRecording: false,
+        capturedData: null,
+        rawRecordedSamples: null,
+        rawSampleRate: 44100,
+        cropStart: 0,
+        cropLength: 200,
+        capViewMode: 'auto', // 'auto' (3〜4周期) | 'full' (全体)
+        capViewStart: 0,
+        capViewLength: 1024,
+        capDetectedFreq: 0,
+        autoZoomEnabled: true,
+        manualWindowMs: 16.0,
+        detectedFreq: 0,
+        smoothedFreq: 0,
+        smoothedWindowSamples: 0,
+      };
+
+      let audioCtx = null;
+      let masterGain = null;
+      let mainOsc = null;
+      let micStream = null;
+      let micSource = null;
+      let demoOsc = null;
+      let demoGain = null;
+      let analyser = null;
+      let scopeRafId = null;
+      let toastTimer = null;
+      let stepTimer = null;
+
+      // トースト通知
+      function showToast(msg, isError) {
+        const toast = el('toast');
+        const icon = el('toast-icon');
+        const text = el('toast-msg');
+        if (!toast || !text || !icon) return;
+        icon.textContent = isError ? '⚠️' : '✅';
+        text.textContent = String(msg || '');
+        toast.classList.toggle('is-error', Boolean(isError));
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 3000);
+      }
+
+      // AudioContext 安全初期化
+      function ensureAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) {
+              showToast('このブラウザはおとをならせません', true);
+              return null;
+            }
+            audioCtx = new Ctx();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = state.volume;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (err) {
+          showToast('おとのじゅんびにしっぱいしました', true);
+          return null;
+        }
+      }
+
+      // Canvas 高DPIリサイズ（サイズ0・ゼロ除算ガード付き）
+      function prepareCanvas(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(1, Math.round(rect.width * dpr));
+        const targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: rect.width, h: rect.height };
+      }
+
+      // 角丸矩形ヘルパー
+      function fillRoundRect(ctx, x, y, w, h, r) {
+        if (!ctx || w <= 0 || h <= 0) return;
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 周波数 → 音名（C3〜C6対応）
+      function getClosestNoteLabel(freq) {
+        const safeFreq = Math.max(20, Number(freq) || 440);
+        const namesEn = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const namesJa = ['ド', 'ド#', 'レ', 'レ#', 'ミ', 'ファ', 'ファ#', 'ソ', 'ソ#', 'ラ', 'ラ#', 'シ'];
+        const midi = Math.round(69 + 12 * Math.log2(safeFreq / 440));
+        const octave = Math.floor(midi / 12) - 1;
+        const idx = ((midi % 12) + 12) % 12;
+        return namesEn[idx] + octave + ' / ' + namesJa[idx];
+      }
+
+      function updateFreqDisplay(freq) {
+        const d = el('freq-display');
+        if (d) {
+          d.textContent = Math.round(freq) + ' Hz（' + getClosestNoteLabel(freq) + '）';
+        }
+      }
+
+      // =========================================================
+      // DFT / 逆DFT（手書き波形 ⇔ 倍音振幅・位相スペクトル）
+      // =========================================================
+      function computeHarmonicsFromWave() {
+        const N = WAVE_SAMPLES;
+        let maxAmp = 0;
+        const amps = new Float32Array(NUM_HARMONICS);
+        for (let k = 1; k <= NUM_HARMONICS; k++) {
+          let re = 0;
+          let im = 0;
+          for (let n = 0; n < N; n++) {
+            const ang = (2 * Math.PI * k * n) / N;
+            re += state.wave[n] * Math.cos(ang);
+            im += state.wave[n] * Math.sin(ang);
+          }
+          const a = (2 / N) * re;
+          const b = (2 / N) * im;
+          state.harmReal[k - 1] = a;
+          state.harmImag[k - 1] = b;
+          const amp = Math.hypot(a, b);
+          amps[k - 1] = amp;
+          if (amp > maxAmp) maxAmp = amp;
+        }
+        const scale = maxAmp > 1 ? 1 / maxAmp : 1;
+        for (let i = 0; i < NUM_HARMONICS; i++) {
+          state.harmonics[i] = Math.min(1, amps[i] * scale);
+        }
+        state.originalWave.set(state.wave);
+      }
+
+      // 棒グラフで振幅を変更したときに位相を保ちつつ係数も更新する
+      function setHarmonicAmplitude(idx, newAmp) {
+        if (idx < 0 || idx >= NUM_HARMONICS) return;
+        const clamped = Math.max(0, Math.min(1, newAmp));
+        const curA = state.harmReal[idx];
+        const curB = state.harmImag[idx];
+        const curAmp = Math.hypot(curA, curB);
+        state.harmonics[idx] = clamped;
+        if (curAmp > 0.0001) {
+          const ratio = clamped / curAmp;
+          state.harmReal[idx] = curA * ratio;
+          state.harmImag[idx] = curB * ratio;
+        } else {
+          state.harmReal[idx] = 0;
+          state.harmImag[idx] = clamped;
+        }
+      }
+
+      // 逆DFT：ONの倍音だけで state.wave を、全倍音で state.originalWave を合成
+      function computeWaveFromHarmonics() {
+        const N = WAVE_SAMPLES;
+        const tempAll = new Float32Array(N);
+        const tempOn = new Float32Array(N);
+        let maxAbsAll = 0;
+
+        for (let n = 0; n < N; n++) {
+          let sumAll = 0;
+          let sumOn = 0;
+          for (let k = 1; k <= NUM_HARMONICS; k++) {
+            const ang = (2 * Math.PI * k * n) / N;
+            const contrib = state.harmReal[k - 1] * Math.cos(ang) + state.harmImag[k - 1] * Math.sin(ang);
+            sumAll += contrib;
+            if (state.harmonicsEnabled[k - 1]) {
+              sumOn += contrib;
+            }
+          }
+          tempAll[n] = sumAll;
+          tempOn[n] = sumOn;
+          if (Math.abs(sumAll) > maxAbsAll) maxAbsAll = Math.abs(sumAll);
+        }
+
+        const norm = maxAbsAll > 0.001 ? 0.9 / maxAbsAll : 0;
+        for (let n = 0; n < N; n++) {
+          state.originalWave[n] = Math.max(-1, Math.min(1, tempAll[n] * norm));
+          state.wave[n] = Math.max(-1, Math.min(1, tempOn[n] * norm));
+        }
+      }
+
+      function computeHarmonicsArray(waveArr) {
+        const N = waveArr.length;
+        const out = new Float32Array(NUM_HARMONICS);
+        if (N <= 0) return out;
+        let maxAmp = 0;
+        for (let k = 1; k <= NUM_HARMONICS; k++) {
+          let re = 0;
+          let im = 0;
+          for (let n = 0; n < N; n++) {
+            const ang = (2 * Math.PI * k * n) / N;
+            re += waveArr[n] * Math.cos(ang);
+            im += waveArr[n] * Math.sin(ang);
+          }
+          const amp = (2 / N) * Math.hypot(re, im);
+          out[k - 1] = amp;
+          if (amp > maxAmp) maxAmp = amp;
+        }
+        if (maxAmp > 1) {
+          for (let i = 0; i < NUM_HARMONICS; i++) out[i] /= maxAmp;
+        }
+        return out;
+      }
+
+      function countActiveHarmonics() {
+        let count = 0;
+        for (let i = 0; i < NUM_HARMONICS; i++) {
+          if (state.harmonicsEnabled[i] && state.harmonics[i] > 0.01) count++;
+        }
+        return count;
+      }
+
+      function updateHarmonicToggleUI() {
+        const buttons = document.querySelectorAll('.harm-toggle-btn');
+        buttons.forEach(function (btn) {
+          const idx = Number(btn.dataset.idx);
+          const isOn = Boolean(state.harmonicsEnabled[idx]);
+          btn.classList.toggle('is-on', isOn);
+          btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+
+        const msgEl = el('harmonic-status-msg');
+        if (!msgEl) return;
+        const onCount = countActiveHarmonics();
+        const totalOnSwitch = state.harmonicsEnabled.filter(Boolean).length;
+        if (totalOnSwitch === 0 || onCount === 0) {
+          msgEl.innerHTML = '<span>🤫</span><span>いまは おとが おやすみちゅう。ボタンをONにして たしてみよう！</span>';
+        } else if (onCount === 1 && state.harmonicsEnabled[0] && state.harmonics[0] > 0.01) {
+          msgEl.innerHTML = '<span>🎵</span><span>1ばいおんだけ：きれいな「ポー」のおとだよ！</span>';
+        } else {
+          msgEl.innerHTML = '<span>✨</span><span>' + onCount + 'つの ばいおんを たして、あたらしい ねいろを つくっているよ！</span>';
+        }
+      }
+
+      function stopStepHarmonics() {
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
+        }
+        state.isSteppingHarmonics = false;
+        const stepBtn = el('btn-harm-step');
+        if (stepBtn) {
+          stepBtn.className = 'btn btn-amber btn-sm';
+          stepBtn.textContent = '▶ 1つずつ たす♪';
+        }
+      }
+
+      function toggleStepHarmonics() {
+        if (state.isSteppingHarmonics) {
+          stopStepHarmonics();
+          return;
+        }
+        state.harmonicsEnabled.fill(false);
+        let currentIdx = 0;
+        state.isSteppingHarmonics = true;
+        const stepBtn = el('btn-harm-step');
+        if (stepBtn) {
+          stepBtn.className = 'btn btn-slate btn-sm';
+          stepBtn.textContent = '■ とめる';
+        }
+
+        function applyStep() {
+          if (currentIdx >= NUM_HARMONICS) {
+            stopStepHarmonics();
+            showToast('ぜんぶの ばいおんを たしおわったよ！');
+            return;
+          }
+          state.harmonicsEnabled[currentIdx] = true;
+          computeWaveFromHarmonics();
+          updateHarmonicToggleUI();
+          renderHarmonicsCanvas();
+          renderDrawCanvas();
+          updatePlayingWaveform();
+          if (!state.isPlaying) startMainSound();
+          currentIdx++;
+        }
+
+        applyStep();
+        stepTimer = setInterval(applyStep, 480);
+      }
+
+      function applyPresetWave(type) {
+        stopStepHarmonics();
+        state.harmonicsEnabled.fill(true);
+        const N = WAVE_SAMPLES;
+        for (let i = 0; i < N; i++) {
+          const t = i / N;
+          if (type === 'sine') {
+            state.wave[i] = Math.sin(2 * Math.PI * t);
+          } else if (type === 'square') {
+            state.wave[i] = t < 0.5 ? 0.85 : -0.85;
+          } else if (type === 'triangle') {
+            state.wave[i] = t < 0.25 ? 4 * t : t < 0.75 ? 2 - 4 * t : 4 * t - 4;
+          } else if (type === 'sawtooth') {
+            state.wave[i] = 2 * t - 1;
+          }
+        }
+        computeHarmonicsFromWave();
+        updateHarmonicToggleUI();
+        renderDrawCanvas();
+        renderHarmonicsCanvas();
+        updatePlayingWaveform();
+      }
+
+      // =========================================================
+      // Web Audio API（PeriodicWave 再生）
+      // =========================================================
+      function buildPeriodicWaveFromCurrentHarmonics(ctx) {
+        const real = new Float32Array(NUM_HARMONICS + 1);
+        const imag = new Float32Array(NUM_HARMONICS + 1);
+        let hasAny = false;
+        for (let k = 1; k <= NUM_HARMONICS; k++) {
+          if (state.harmonicsEnabled[k - 1]) {
+            real[k] = state.harmReal[k - 1];
+            imag[k] = state.harmImag[k - 1];
+            if (Math.abs(real[k]) > 0.0001 || Math.abs(imag[k]) > 0.0001) {
+              hasAny = true;
+            }
+          }
+        }
+        if (!hasAny) {
+          return ctx.createPeriodicWave(new Float32Array(2), new Float32Array(2), { disableNormalization: true });
+        }
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      function buildPeriodicWave(ctx, waveArr) {
+        const N = waveArr.length;
+        const real = new Float32Array(NUM_HARMONICS + 1);
+        const imag = new Float32Array(NUM_HARMONICS + 1);
+        if (N <= 0) return ctx.createPeriodicWave(real, imag, { disableNormalization: true });
+        for (let k = 1; k <= NUM_HARMONICS; k++) {
+          let re = 0;
+          let im = 0;
+          for (let n = 0; n < N; n++) {
+            const ang = (2 * Math.PI * k * n) / N;
+            re += waveArr[n] * Math.cos(ang);
+            im += waveArr[n] * Math.sin(ang);
+          }
+          real[k] = (2 / N) * re;
+          imag[k] = (2 / N) * im;
+        }
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      function updatePlayingWaveform() {
+        try {
+          if (state.isPlaying && mainOsc && audioCtx) {
+            mainOsc.setPeriodicWave(buildPeriodicWaveFromCurrentHarmonics(audioCtx));
+          }
+        } catch (err) {}
+      }
+
+      function updatePlayButtonUI() {
+        const btn = el('btn-toggle-play');
+        if (!btn) return;
+        if (state.isPlaying) {
+          btn.className = 'btn btn-slate btn-lg';
+          btn.innerHTML = '<span>■</span><span>とめる</span>';
+        } else {
+          btn.className = 'btn btn-pink btn-lg';
+          btn.innerHTML = '<span>▶</span><span>ならす</span>';
+        }
+      }
+
+      function startMainSound(freqOverride) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        stopMainSound();
+        try {
+          const targetFreq = typeof freqOverride === 'number' ? freqOverride : state.freq;
+          mainOsc = ctx.createOscillator();
+          mainOsc.setPeriodicWave(buildPeriodicWaveFromCurrentHarmonics(ctx));
+          mainOsc.frequency.setValueAtTime(targetFreq, ctx.currentTime);
+          mainOsc.connect(masterGain);
+          mainOsc.start();
+          state.isPlaying = true;
+          updatePlayButtonUI();
+        } catch (err) {
+          showToast('おとをならせませんでした', true);
+        }
+      }
+
+      function stopMainSound() {
+        if (mainOsc) {
+          try {
+            mainOsc.stop();
+            mainOsc.disconnect();
+          } catch (err) {}
+          mainOsc = null;
+        }
+        state.isPlaying = false;
+        updatePlayButtonUI();
+      }
+
+      function playPreviewSound(waveArr, durationSec) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const dur = durationSec || 0.8;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.setPeriodicWave(buildPeriodicWave(ctx, waveArr));
+          osc.frequency.value = state.freq;
+          const now = ctx.currentTime;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(Math.max(0.05, state.volume), now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+        } catch (err) {
+          showToast('おとのさいせいにしっぱいしました', true);
+        }
+      }
+
+      function playRawSamples(samples, sampleRate) {
+        const ctx = ensureAudioContext();
+        if (!ctx || !samples || samples.length === 0) return;
+        try {
+          const sr = sampleRate || ctx.sampleRate || 44100;
+          const buf = ctx.createBuffer(1, samples.length, sr);
+          buf.copyToChannel(samples, 0);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const gain = ctx.createGain();
+          gain.gain.value = Math.max(0.2, state.volume);
+          src.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+        } catch (err) {
+          showToast('ろくおんのさいせいにしっぱいしました', true);
+        }
+      }
+
+      // =========================================================
+      // 描画：手書き波形 & 倍音スペクトル
+      // =========================================================
+      function renderDrawCanvas() {
+        const info = prepareCanvas(el('draw-canvas'));
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        // 背景グリッド
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          const gx = (w / 4) * i;
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // OFF倍音があるときは、元の全倍音の合成波形をグレーの点線でうっすら重ね表示
+        const hasOff = state.harmonicsEnabled.some(function (v) { return !v; });
+        if (hasOff) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 7]);
+          ctx.beginPath();
+          for (let i = 0; i < WAVE_SAMPLES; i++) {
+            const x = (i / (WAVE_SAMPLES - 1)) * w;
+            const y = h / 2 - state.originalWave[i] * (h * 0.42);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 現在ONになっている倍音だけの合成波形を青い実線で太く表示
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < WAVE_SAMPLES; i++) {
+          const x = (i / (WAVE_SAMPLES - 1)) * w;
+          const y = h / 2 - state.wave[i] * (h * 0.42);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function renderHarmonicsCanvas() {
+        const info = prepareCanvas(el('harmonics-canvas'));
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        const padBottom = 26;
+        const padTop = 14;
+        const chartH = Math.max(10, h - padBottom - padTop);
+        const slotW = w / NUM_HARMONICS;
+        const barW = Math.max(6, slotW * 0.66);
+
+        for (let i = 0; i < NUM_HARMONICS; i++) {
+          const x = i * slotW + (slotW - barW) / 2;
+          const val = state.harmonics[i];
+          const isOn = Boolean(state.harmonicsEnabled[i]);
+          const barH = val * chartH;
+
+          // 背景トラック
+          ctx.fillStyle = isOn ? 'rgba(139, 92, 246, 0.14)' : 'rgba(148, 163, 184, 0.16)';
+          fillRoundRect(ctx, x, padTop, barW, chartH, 6);
+
+          // 値バー（OFF時はグレーアウト＆半透明）
+          if (barH > 2) {
+            ctx.save();
+            ctx.globalAlpha = isOn ? 1 : 0.35;
+            ctx.fillStyle = isOn ? (i === 0 ? '#ec4899' : '#8b5cf6') : '#94a3b8';
+            fillRoundRect(ctx, x, padTop + chartH - barH, barW, barH, 6);
+            ctx.restore();
+          }
+
+          // 数字ラベル
+          ctx.fillStyle = isOn ? '#5b21b6' : '#94a3b8';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(i + 1), i * slotW + slotW / 2, h - 8);
+        }
+      }
+
+      function getPointerPos(e, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        return {
+          x: Math.max(0, Math.min(w, cx - rect.left)),
+          y: Math.max(0, Math.min(h, cy - rect.top)),
+          w: w,
+          h: h,
+        };
+      }
+
+      // =========================================================
+      // 『音をみる』モード（オシロスコープ・自動3〜4周期ズーム・ゼロクロス）
+      // =========================================================
+      function setScopeStatus(text, dotClass) {
+        const txt = el('scope-status-text');
+        const dot = el('scope-status-dot');
+        if (txt) txt.textContent = text;
+        if (dot) dot.className = 'status-dot ' + (dotClass || '');
+      }
+
+      function stopScope() {
+        if (scopeRafId) {
+          cancelAnimationFrame(scopeRafId);
+          scopeRafId = null;
+        }
+        if (micStream) {
+          try {
+            micStream.getTracks().forEach(function (t) { t.stop(); });
+          } catch (err) {}
+          micStream = null;
+        }
+        if (micSource) {
+          try { micSource.disconnect(); } catch (err) {}
+          micSource = null;
+        }
+        if (demoOsc) {
+          try { demoOsc.stop(); demoOsc.disconnect(); } catch (err) {}
+          demoOsc = null;
+        }
+        if (demoGain) {
+          try { demoGain.disconnect(); } catch (err) {}
+          demoGain = null;
+        }
+        state.scopeMode = 'stopped';
+        state.smoothedFreq = 0;
+        state.detectedFreq = 0;
+        const sel = el('demo-selector');
+        if (sel) sel.classList.add('hidden');
+        setScopeStatus('とまっています（「スタート」か「デモのおと」をおしてね）', '');
+      }
+
+      function startDemoScope(customNotice) {
+        stopScope();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        try {
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 2048;
+
+          const selectEl = el('demo-wave-select');
+          const waveType = selectEl ? selectEl.value : 'sine';
+          const demoFreq = state.demoFreq || 440;
+
+          demoOsc = ctx.createOscillator();
+          demoGain = ctx.createGain();
+          demoGain.gain.value = 0.22;
+
+          if (waveType === 'sine') {
+            demoOsc.type = 'sine';
+            demoOsc.frequency.value = demoFreq;
+          } else if (waveType === 'sawtooth') {
+            demoOsc.type = 'sawtooth';
+            demoOsc.frequency.value = demoFreq;
+          } else if (waveType === 'clarinet') {
+            const real = new Float32Array(10);
+            const imag = new Float32Array([0, 1.0, 0.05, 0.65, 0.04, 0.35, 0.03, 0.18, 0.02, 0.08]);
+            demoOsc.setPeriodicWave(ctx.createPeriodicWave(real, imag));
+            demoOsc.frequency.value = demoFreq;
+          } else if (waveType === 'violin') {
+            const real = new Float32Array(12);
+            const imag = new Float32Array([0, 0.9, 0.6, 0.45, 0.35, 0.28, 0.2, 0.16, 0.12, 0.09, 0.07, 0.05]);
+            demoOsc.setPeriodicWave(ctx.createPeriodicWave(real, imag));
+            demoOsc.frequency.value = demoFreq;
+          } else {
+            const real = new Float32Array(12);
+            const imag = new Float32Array([0, 0.85, 0.1, 0.0, 0.45, 0.0, 0.25, 0.3, 0.0, 0.18, 0.0, 0.12]);
+            demoOsc.setPeriodicWave(ctx.createPeriodicWave(real, imag));
+            demoOsc.frequency.value = demoFreq;
+          }
+
+          demoOsc.connect(demoGain);
+          demoGain.connect(analyser);
+          demoGain.connect(ctx.destination);
+          demoOsc.start();
+
+          state.scopeMode = 'demo';
+          const sel = el('demo-selector');
+          if (sel) sel.classList.remove('hidden');
+          setScopeStatus(customNotice || 'デモのおとをひょうじちゅう！', 'demo');
+          loopScope();
+        } catch (err) {
+          showToast('デモのおとをならせませんでした', true);
+        }
+      }
+
+      async function startMicScope() {
+        stopScope();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('マイクがつかえないため、デモのおとにきりかえました', true);
+          startDemoScope('マイクがつかえないため、デモのおとをひょうじちゅう');
+          return;
+        }
+
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 2048;
+          micSource = ctx.createMediaStreamSource(micStream);
+          micSource.connect(analyser);
+
+          state.scopeMode = 'mic';
+          setScopeStatus('マイクのおとをリアルタイムでひょうじちゅう！', 'on');
+          loopScope();
+        } catch (err) {
+          showToast('マイクがつかえないため、デモのおとにきりかえました', true);
+          startDemoScope('マイクがつかえないため、デモのおとをひょうじちゅう');
+        }
+      }
+
+      function updateScopeBadges(freq, windowSamples, sampleRate, isSilent) {
+        const freqBadge = el('badge-detected-freq');
+        const winBadge = el('badge-window-info');
+        if (!freqBadge || !winBadge) return;
+
+        const sr = sampleRate || 44100;
+        const ms = (windowSamples / sr) * 1000;
+
+        if (isSilent || !freq || freq <= 0) {
+          freqBadge.className = 'info-pill muted';
+          freqBadge.textContent = '🎵 おとを だしてみてね…';
+          winBadge.textContent = '⏱️ ひょうじ：' + ms.toFixed(1) + ' ms';
+          return;
+        }
+
+        const noteText = getClosestNoteLabel(freq);
+        freqBadge.className = 'info-pill';
+        freqBadge.textContent = '🎵 けんしゅつ：約 ' + Math.round(freq) + ' Hz（' + noteText + '）';
+
+        const cycles = (windowSamples / sr) * freq;
+        winBadge.textContent = '⏱️ ひょうじ：' + cycles.toFixed(1) + ' しゅうき / ' + ms.toFixed(1) + ' ms';
+      }
+
+      // 自己相関法（Autocorrelation）による基本周波数検知
+      function detectPitchAutocorrelation(buf, sampleRate) {
+        if (!buf || buf.length < 256 || !sampleRate) return 0;
+
+        // 無音・ノイズ判定（RMSしきい値）
+        let rmsSum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          rmsSum += buf[i] * buf[i];
+        }
+        const rms = Math.sqrt(rmsSum / buf.length);
+        if (rms < 0.015) return 0;
+
+        const minFreq = 65;   // C2付近
+        const maxFreq = 1600; // G6付近
+        const minLag = Math.max(10, Math.floor(sampleRate / maxFreq));
+        const maxLag = Math.min(Math.floor(buf.length / 2), Math.floor(sampleRate / minFreq));
+        if (maxLag <= minLag) return 0;
+
+        let bestLag = -1;
+        let bestCorr = 0;
+        const searchLen = Math.floor(buf.length / 2);
+
+        for (let lag = minLag; lag <= maxLag; lag++) {
+          let sum = 0;
+          let norm1 = 0;
+          let norm2 = 0;
+          for (let i = 0; i < searchLen; i++) {
+            const a = buf[i];
+            const b = buf[i + lag];
+            sum += a * b;
+            norm1 += a * a;
+            norm2 += b * b;
+          }
+          const denom = Math.sqrt(norm1 * norm2);
+          const corr = denom > 0.0001 ? sum / denom : 0;
+          if (corr > bestCorr) {
+            bestCorr = corr;
+            bestLag = lag;
+          }
+        }
+
+        if (bestLag <= 0 || bestCorr < 0.45) return 0;
+        return sampleRate / bestLag;
+      }
+
+      // ゼロクロス・トリガー（立ち上がり：負→正）を探す
+      function findZeroCrossTrigger(buf, maxSearch) {
+        if (!buf || buf.length < 4) return 0;
+        const limit = Math.min(buf.length - 2, maxSearch);
+        for (let i = 1; i < limit; i++) {
+          if (buf[i - 1] <= 0 && buf[i] > 0) {
+            return i;
+          }
+        }
+        return 0;
+      }
+
+      // 横軸（時間軸：単位 s）のきりのよい目盛り間隔・小数桁数を計算
+      function computeTimeAxisTicks(durationSec, targetTickCount) {
+        const safeDur = Math.max(0.0005, durationSec || 0.01);
+        const roughStep = safeDur / Math.max(2, targetTickCount || 5);
+        const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        const norm = roughStep / mag;
+        let niceNorm = 1;
+        if (norm <= 1.2) niceNorm = 1;
+        else if (norm <= 2.5) niceNorm = 2;
+        else if (norm <= 5.5) niceNorm = 5;
+        else niceNorm = 10;
+
+        const step = niceNorm * mag;
+        const decimals = step >= 1 ? 0 : Math.max(0, Math.min(5, -Math.floor(Math.log10(step))));
+        const ticks = [];
+        for (let t = 0; t <= safeDur + step * 0.001; t += step) {
+          if (t > safeDur * 1.001) break;
+          ticks.push(t);
+        }
+        return { step: step, decimals: decimals, ticks: ticks };
+      }
+
+      // 共通：横軸（基準線・縦グリッド・目盛り・秒単位ラベル）を描画
+      function drawTimeAxis(ctx, w, h, axisY, startSec, durationSec, accentColor) {
+        const axisInfo = computeTimeAxisTicks(durationSec, Math.max(3, Math.floor(w / 105)));
+        const ticks = axisInfo.ticks;
+        const decimals = axisInfo.decimals;
+
+        // 補助縦グリッド（目盛り位置に合わせる）
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < ticks.length; i++) {
+          const x = (ticks[i] / durationSec) * w;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, axisY);
+          ctx.stroke();
+        }
+
+        // 横軸の基準線
+        ctx.strokeStyle = accentColor || 'rgba(148, 163, 184, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, axisY);
+        ctx.lineTo(w, axisY);
+        ctx.stroke();
+
+        // 目盛り線と秒（s）ラベル
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textBaseline = 'top';
+
+        for (let i = 0; i < ticks.length; i++) {
+          const relT = ticks[i];
+          const x = (relT / durationSec) * w;
+
+          // 目盛り
+          ctx.strokeStyle = accentColor || 'rgba(226, 232, 240, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, axisY);
+          ctx.lineTo(x, axisY + 5);
+          ctx.stroke();
+
+          // 端のラベルが切れないように揃え位置を調整
+          if (x < 24) ctx.textAlign = 'left';
+          else if (x > w - 28) ctx.textAlign = 'right';
+          else ctx.textAlign = 'center';
+
+          const labelVal = startSec + relT;
+          ctx.fillText(labelVal.toFixed(decimals) + ' s', x, axisY + 7);
+        }
+      }
+
+      function loopScope() {
+        if (!analyser) return;
+        const info = prepareCanvas(el('scope-canvas'));
+        if (info) {
+          const { ctx, w, h } = info;
+          const sr = audioCtx ? audioCtx.sampleRate : 44100;
+          const buf = new Float32Array(analyser.fftSize);
+          analyser.getFloatTimeDomainData(buf);
+
+          // 1. 周波数検知＆指数平滑化
+          const rawFreq = detectPitchAutocorrelation(buf, sr);
+          const isSilent = rawFreq <= 0;
+          if (!isSilent) {
+            if (state.smoothedFreq <= 0) {
+              state.smoothedFreq = rawFreq;
+            } else {
+              state.smoothedFreq = state.smoothedFreq * 0.8 + rawFreq * 0.2;
+            }
+            state.detectedFreq = state.smoothedFreq;
+          } else {
+            state.smoothedFreq = 0;
+            state.detectedFreq = 0;
+          }
+
+          // 2. 表示サンプル数の決定（自動3.5周期 or 手動ms）
+          let targetWindowSamples;
+          if (state.autoZoomEnabled && state.smoothedFreq > 0) {
+            targetWindowSamples = (sr / state.smoothedFreq) * 3.5;
+          } else if (state.autoZoomEnabled) {
+            targetWindowSamples = (sr * 16) / 1000;
+          } else {
+            targetWindowSamples = (sr * state.manualWindowMs) / 1000;
+          }
+          targetWindowSamples = Math.max(64, Math.min(buf.length - 64, targetWindowSamples));
+
+          if (state.smoothedWindowSamples <= 0) {
+            state.smoothedWindowSamples = targetWindowSamples;
+          } else {
+            state.smoothedWindowSamples = state.smoothedWindowSamples * 0.82 + targetWindowSamples * 0.18;
+          }
+          const winSamples = state.smoothedWindowSamples;
+
+          // 3. ゼロクロス・トリガーで画面左端に波形の立ち上がりを揃える
+          const maxTriggerSearch = Math.max(64, Math.floor(buf.length - winSamples - 1));
+          const triggerIdx = findZeroCrossTrigger(buf, maxTriggerSearch);
+
+          // バッジ更新
+          updateScopeBadges(state.smoothedFreq, winSamples, sr, isSilent);
+
+          // 4. 描画（下部に時間軸エリアを確保）
+          const axisHeight = 26;
+          const plotH = Math.max(40, h - axisHeight);
+          const midY = plotH / 2;
+          const durationSec = winSamples / sr;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // 横軸（秒単位の目盛り＆補助縦グリッド）
+          drawTimeAxis(ctx, w, h, plotH, 0, durationSec, 'rgba(52, 211, 153, 0.55)');
+
+          // 中央基準線（振幅 0）
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(0, midY);
+          ctx.lineTo(w, midY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 波形描画（線形補間して滑らかに）
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3.5;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const drawPoints = Math.min(480, Math.max(120, Math.round(w)));
+          for (let i = 0; i < drawPoints; i++) {
+            const pos = triggerIdx + (i / (drawPoints - 1)) * winSamples;
+            const i0 = Math.max(0, Math.min(buf.length - 1, Math.floor(pos)));
+            const i1 = Math.max(0, Math.min(buf.length - 1, i0 + 1));
+            const frac = pos - i0;
+            const sample = buf[i0] * (1 - frac) + buf[i1] * frac;
+            const x = (i / (drawPoints - 1)) * w;
+            const y = midY - sample * (plotH * 0.44);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        scopeRafId = requestAnimationFrame(loopScope);
+      }
+
+      function startRecord3s() {
+        if (state.scopeMode === 'stopped' || !analyser) {
+          showToast('さきに「スタート」か「デモのおと」をおしてね！', true);
+          return;
+        }
+        if (state.isRecording) return;
+
+        state.isRecording = true;
+        const btn = el('btn-record-3s');
+        const overlay = el('rec-overlay');
+        const pWrap = el('rec-progress-wrap');
+        const pBar = el('rec-progress-bar');
+        const cText = el('rec-countdown-text');
+
+        if (btn) btn.disabled = true;
+        if (overlay) overlay.classList.remove('hidden');
+        if (pWrap) pWrap.classList.remove('hidden');
+
+        const durationMs = 3000;
+        const startTime = performance.now();
+        const frames = [];
+        const rawChunks = [];
+        let lastSnap = 0;
+        state.rawSampleRate = audioCtx ? audioCtx.sampleRate : 44100;
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          const remain = Math.max(0, (durationMs - elapsed) / 1000);
+          if (pBar) pBar.style.width = pct + '%';
+          if (cText) cText.textContent = '⏺ ろくおんちゅう... ' + remain.toFixed(1);
+
+          if (analyser && elapsed - lastSnap >= 50) {
+            const snap = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(snap);
+            frames.push(snap);
+            rawChunks.push(snap.slice(0, 1024));
+            lastSnap = elapsed;
+          }
+
+          if (elapsed < durationMs) {
+            requestAnimationFrame(tick);
+          } else {
+            state.isRecording = false;
+            if (btn) btn.disabled = false;
+            if (overlay) overlay.classList.add('hidden');
+            if (pWrap) pWrap.classList.add('hidden');
+            if (pBar) pBar.style.width = '0%';
+
+            let bestFrame = frames[0] || new Float32Array(1024);
+            let bestEnergy = -1;
+            for (let f = 0; f < frames.length; f++) {
+              const arr = frames[f];
+              let e = 0;
+              for (let i = 0; i < arr.length; i++) e += arr[i] * arr[i];
+              if (e > bestEnergy) {
+                bestEnergy = e;
+                bestFrame = arr;
+              }
+            }
+
+            const cap = new Float32Array(bestFrame);
+            let maxAbs = 0;
+            for (let i = 0; i < cap.length; i++) {
+              if (Math.abs(cap[i]) > maxAbs) maxAbs = Math.abs(cap[i]);
+            }
+            if (maxAbs > 0.005) {
+              for (let i = 0; i < cap.length; i++) {
+                cap[i] = (cap[i] / maxAbs) * 0.9;
+              }
+            }
+            state.capturedData = cap;
+
+            let totalLen = 0;
+            for (let i = 0; i < rawChunks.length; i++) totalLen += rawChunks[i].length;
+            const merged = new Float32Array(totalLen);
+            let offset = 0;
+            for (let i = 0; i < rawChunks.length; i++) {
+              merged.set(rawChunks[i], offset);
+              offset += rawChunks[i].length;
+            }
+            state.rawRecordedSamples = merged;
+
+            const panel = el('capture-panel');
+            if (panel) panel.classList.remove('hidden');
+            const sSlider = el('crop-start-slider');
+            if (sSlider) sSlider.max = String(Math.max(0, cap.length - 64));
+
+            autoDetectOnePeriod();
+            showToast('3びょうろくおんできました！3〜4しゅうきでじどうちょうせいしたよ');
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function updateCaptureBadges() {
+        const freqBadge = el('badge-cap-freq');
+        const winBadge = el('badge-cap-window');
+        if (!freqBadge || !winBadge) return;
+
+        const sr = state.rawSampleRate || 44100;
+        const ms = (state.capViewLength / sr) * 1000;
+
+        if (!state.capDetectedFreq || state.capDetectedFreq <= 0) {
+          freqBadge.className = 'info-pill muted';
+          freqBadge.textContent = '🎵 しゅうはすうを けんしゅつできませんでした';
+          winBadge.textContent = '⏱️ ひょうじ：' + ms.toFixed(1) + ' ms';
+          return;
+        }
+
+        const noteText = getClosestNoteLabel(state.capDetectedFreq);
+        freqBadge.className = 'info-pill';
+        freqBadge.textContent = '🎵 けんしゅつ：約 ' + Math.round(state.capDetectedFreq) + ' Hz（' + noteText + '）';
+
+        const cycles = (state.capViewLength / sr) * state.capDetectedFreq;
+        winBadge.textContent = '⏱️ ひょうじ：' + cycles.toFixed(1) + ' しゅうき / ' + ms.toFixed(1) + ' ms';
+      }
+
+      function updateCaptureViewToggleUI() {
+        const bAutoZ = el('btn-cap-auto-zoom');
+        const bFull = el('btn-cap-full-view');
+        const isAuto = state.capViewMode === 'auto';
+        if (bAutoZ) {
+          bAutoZ.className = isAuto ? 'btn btn-emerald btn-sm' : 'btn btn-slate-soft btn-sm';
+          bAutoZ.setAttribute('aria-pressed', isAuto ? 'true' : 'false');
+        }
+        if (bFull) {
+          bFull.className = !isAuto ? 'btn btn-emerald btn-sm' : 'btn btn-slate-soft btn-sm';
+          bFull.setAttribute('aria-pressed', !isAuto ? 'true' : 'false');
+        }
+      }
+
+      function applyCaptureAutoView() {
+        if (!state.capturedData) return;
+        const data = state.capturedData;
+        const sr = state.rawSampleRate || 44100;
+        const len = data.length;
+
+        const freq = state.capDetectedFreq || detectPitchAutocorrelation(data, sr);
+        state.capDetectedFreq = freq;
+
+        if (state.capViewMode === 'full' || !freq || freq <= 0) {
+          state.capViewStart = 0;
+          state.capViewLength = len;
+        } else {
+          const period = sr / freq;
+          const targetViewLen = Math.min(len, Math.max(64, Math.round(period * 3.5)));
+          const maxStart = Math.max(0, len - targetViewLen);
+          const trigger = findZeroCrossTrigger(data, Math.max(1, maxStart));
+          state.capViewStart = Math.min(trigger, maxStart);
+          state.capViewLength = targetViewLen;
+        }
+        updateCaptureViewToggleUI();
+        updateCaptureBadges();
+        renderCaptureCanvases();
+      }
+
+      function autoDetectOnePeriod() {
+        if (!state.capturedData) return;
+        const data = state.capturedData;
+        const sr = state.rawSampleRate || 44100;
+        const len = data.length;
+
+        // 自己相関法でキャプチャ波形の基本周波数を検出
+        const detected = detectPitchAutocorrelation(data, sr);
+        state.capDetectedFreq = detected;
+
+        let startIdx = 0;
+        let periodSamples = 200;
+
+        if (detected > 0) {
+          periodSamples = Math.max(32, Math.min(1200, Math.round(sr / detected)));
+          const maxTrig = Math.max(1, len - Math.round(periodSamples * 3.5));
+          startIdx = findZeroCrossTrigger(data, maxTrig);
+        } else {
+          // フォールバック：立ち上がりゼロクロス＋自己相関探索
+          for (let i = 1; i < len - 400; i++) {
+            if (data[i - 1] <= 0 && data[i] > 0) {
+              startIdx = i;
+              break;
+            }
+          }
+          const minLag = 40;
+          const maxLag = Math.min(700, len - startIdx - 1);
+          let bestScore = -Infinity;
+          const win = Math.min(300, len - startIdx - maxLag);
+          if (win > 40) {
+            for (let lag = minLag; lag <= maxLag; lag++) {
+              let sum = 0;
+              for (let j = 0; j < win; j++) {
+                sum += data[startIdx + j] * data[startIdx + j + lag];
+              }
+              if (sum > bestScore) {
+                bestScore = sum;
+                periodSamples = lag;
+              }
+            }
+          }
+        }
+
+        // 先頭1周期分を切り出し枠にセット
+        state.cropStart = Math.max(0, Math.min(Math.max(0, len - periodSamples), startIdx));
+        state.cropLength = periodSamples;
+
+        const sSlider = el('crop-start-slider');
+        const lSlider = el('crop-len-slider');
+        if (sSlider) sSlider.value = String(state.cropStart);
+        if (lSlider) lSlider.value = String(state.cropLength);
+
+        // 自動ズーム（約3.5周期表示）を反映
+        state.capViewMode = 'auto';
+        applyCaptureAutoView();
+      }
+
+      function getCroppedWaveArray() {
+        const out = new Float32Array(WAVE_SAMPLES);
+        if (!state.capturedData) return out;
+        const data = state.capturedData;
+        const start = state.cropStart;
+        const len = Math.max(1, state.cropLength);
+        for (let i = 0; i < WAVE_SAMPLES; i++) {
+          const pos = start + (i / (WAVE_SAMPLES - 1)) * len;
+          const i0 = Math.max(0, Math.min(data.length - 1, Math.floor(pos)));
+          const i1 = Math.max(0, Math.min(data.length - 1, i0 + 1));
+          const frac = pos - i0;
+          out[i] = data[i0] * (1 - frac) + data[i1] * frac;
+        }
+        return out;
+      }
+
+      function renderCaptureCanvases() {
+        if (!state.capturedData) return;
+        const sv = el('crop-start-val');
+        const lv = el('crop-len-val');
+        if (sv) sv.textContent = String(state.cropStart);
+        if (lv) lv.textContent = String(state.cropLength);
+
+        const info = prepareCanvas(el('capture-canvas'));
+        if (info) {
+          const { ctx, w, h } = info;
+          const data = state.capturedData;
+          const sr = state.rawSampleRate || 44100;
+          const vStart = Math.max(0, Math.min(data.length - 1, state.capViewStart));
+          const vLen = Math.max(16, Math.min(data.length - vStart, state.capViewLength || data.length));
+          const axisHeight = 24;
+          const plotH = Math.max(36, h - axisHeight);
+          const midY = plotH / 2;
+          const startSec = state.capViewMode === 'full' ? 0 : (vStart / sr);
+          const durationSec = vLen / sr;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // 横軸（秒単位の目盛り＆補助縦グリッド）
+          drawTimeAxis(ctx, w, h, plotH, startSec, durationSec, 'rgba(251, 146, 60, 0.55)');
+
+          // 中央基準線（振幅 0）
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.28)';
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(0, midY);
+          ctx.lineTo(w, midY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 切り出し範囲（表示ウィンドウに対する相対位置）
+          const x1 = ((state.cropStart - vStart) / vLen) * w;
+          const boxW = (state.cropLength / vLen) * w;
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
+          ctx.fillRect(x1, 0, boxW, plotH);
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x1, 1, boxW, Math.max(1, plotH - 2));
+
+          // 波形（表示ウィンドウ内を線形補間して滑らかに描画）
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const drawPoints = Math.min(480, Math.max(120, Math.round(w)));
+          for (let i = 0; i < drawPoints; i++) {
+            const pos = vStart + (i / (drawPoints - 1)) * vLen;
+            const i0 = Math.max(0, Math.min(data.length - 1, Math.floor(pos)));
+            const i1 = Math.max(0, Math.min(data.length - 1, i0 + 1));
+            const frac = pos - i0;
+            const sample = data[i0] * (1 - frac) + data[i1] * frac;
+            const x = (i / (drawPoints - 1)) * w;
+            const y = midY - sample * (plotH * 0.42);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        const pInfo = prepareCanvas(el('crop-preview-canvas'));
+        if (pInfo) {
+          const { ctx, w, h } = pInfo;
+          const cropped = getCroppedWaveArray();
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, h / 2);
+          ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < cropped.length; i++) {
+            const x = (i / Math.max(1, cropped.length - 1)) * w;
+            const y = h / 2 - cropped[i] * (h * 0.42);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // =========================================================
+      // エクスポート・インポート機能（PNG / JSON / CSV / WAV）
+      // =========================================================
+      function triggerDownload(blob, filename) {
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (err) {
+          showToast('ほぞんにしっぱいしました', true);
+        }
+      }
+
+      function exportWaveAsPng(waveArr, title, filename, strokeColor) {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 540;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const padX = 56, padTop = 76, padBottom = 48;
+        const plotW = c.width - padX * 2;
+        const plotH = c.height - padTop - padBottom;
+        const midY = padTop + plotH / 2;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('音楽の科学研究所：' + title, padX, 44);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padX, padTop, plotW, plotH);
+        for (let i = 1; i < 4; i++) {
+          const x = padX + (plotW / 4) * i;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + plotH);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(padX + plotW, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('+1', 20, padTop + 14);
+        ctx.fillText(' 0', 20, midY + 6);
+        ctx.fillText('-1', 20, padTop + plotH - 4);
+        ctx.fillText('1しゅうき', padX + plotW / 2 - 36, c.height - 16);
+
+        ctx.strokeStyle = strokeColor || '#38bdf8';
+        ctx.lineWidth = 6;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < waveArr.length; i++) {
+          const x = padX + (i / Math.max(1, waveArr.length - 1)) * plotW;
+          const y = midY - waveArr[i] * (plotH * 0.44);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        c.toBlob(function (blob) {
+          if (blob) {
+            triggerDownload(blob, filename);
+            showToast('波形PNGをほぞんしたよ！');
+          }
+        }, 'image/png');
+      }
+
+      function exportCaptureAsPng() {
+        if (!state.capturedData) {
+          showToast('さきに3びょうろくおんをしてね！', true);
+          return;
+        }
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 540;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const padX = 48, padTop = 76, padBottom = 48;
+        const plotW = c.width - padX * 2;
+        const plotH = c.height - padTop - padBottom;
+        const midY = padTop + plotH / 2;
+        const data = state.capturedData;
+        const vStart = Math.max(0, Math.min(data.length - 1, state.capViewStart));
+        const vLen = Math.max(16, Math.min(data.length - vStart, state.capViewLength || data.length));
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('音楽の科学研究所：ろくおんしたはけいときりだしはんい', padX, 44);
+
+        const x1 = padX + ((state.cropStart - vStart) / vLen) * plotW;
+        const boxW = (state.cropLength / vLen) * plotW;
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
+        ctx.fillRect(x1, padTop, boxW, plotH);
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x1, padTop, boxW, plotH);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const drawPoints = 480;
+        for (let i = 0; i < drawPoints; i++) {
+          const pos = vStart + (i / (drawPoints - 1)) * vLen;
+          const i0 = Math.max(0, Math.min(data.length - 1, Math.floor(pos)));
+          const i1 = Math.max(0, Math.min(data.length - 1, i0 + 1));
+          const frac = pos - i0;
+          const sample = data[i0] * (1 - frac) + data[i1] * frac;
+          const x = padX + (i / (drawPoints - 1)) * plotW;
+          const y = midY - sample * (plotH * 0.44);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        c.toBlob(function (blob) {
+          if (blob) {
+            triggerDownload(blob, 'oto_no_lab_capture.png');
+            showToast('ろくおんの波形PNGをほぞんしたよ！');
+          }
+        }, 'image/png');
+      }
+
+      function exportDataAsJson(waveArr, harmArr, name, freq, filename) {
+        const payload = {
+          app: '音楽の科学研究所（音のラボ）',
+          name: name,
+          freq: freq,
+          waveSamples: Array.from(waveArr).map(function (v) { return Number(v.toFixed(5)); }),
+          harmonics: Array.from(harmArr).map(function (v) { return Number(v.toFixed(5)); }),
+          exportedAt: new Date().toISOString(),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        triggerDownload(blob, filename);
+        showToast('JSONをほぞんしたよ！');
+      }
+
+      function exportDataAsCsv(waveArr, harmArr, filename) {
+        const lines = ['index,wave_value,harmonic_number,harmonic_amplitude'];
+        for (let i = 0; i < waveArr.length; i++) {
+          const hNum = i < harmArr.length ? String(i + 1) : '';
+          const hAmp = i < harmArr.length ? harmArr[i].toFixed(5) : '';
+          lines.push(i + ',' + waveArr[i].toFixed(5) + ',' + hNum + ',' + hAmp);
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(blob, filename);
+        showToast('CSVをほぞんしたよ！');
+      }
+
+      function encodeSamplesToWavBlob(samples, sampleRate) {
+        const sr = sampleRate || 44100;
+        const buffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+
+        let offset = 44;
+        for (let i = 0; i < samples.length; i++) {
+          const s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      }
+
+      function exportWaveAsWav(waveArr, freq, durationSec, filename) {
+        const sr = 44100;
+        const dur = durationSec || 2.0;
+        const total = Math.floor(sr * dur);
+        const out = new Float32Array(total);
+        const N = waveArr.length;
+        if (N <= 0) return;
+        const fade = Math.min(Math.floor(sr * 0.04), Math.floor(total / 4));
+
+        for (let i = 0; i < total; i++) {
+          const phase = ((i * freq) / sr) % 1;
+          const pos = phase * (N - 1);
+          const i0 = Math.floor(pos);
+          const i1 = (i0 + 1) % N;
+          const frac = pos - i0;
+          let val = waveArr[i0] * (1 - frac) + waveArr[i1] * frac;
+          if (i < fade) val *= i / fade;
+          else if (i > total - fade) val *= (total - i) / fade;
+          out[i] = val * 0.85;
+        }
+        triggerDownload(encodeSamplesToWavBlob(out, sr), filename);
+        showToast('音声WAVをほぞんしたよ！');
+      }
+
+      // =========================================================
+      // きろく（localStorage）
+      // =========================================================
+      function loadSavedSounds() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.savedSounds = parsed;
+          }
+        } catch (err) {
+          state.savedSounds = [];
+        }
+        renderSavedList();
+      }
+
+      function persistSavedSounds() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedSounds));
+        } catch (err) {}
+      }
+
+      function renderSavedList() {
+        const container = el('saved-list');
+        const empty = el('saved-empty');
+        const badge = el('saved-count-badge');
+        if (!container || !empty || !badge) return;
+
+        badge.textContent = state.savedSounds.length + ' こ ほぞんちゅう';
+        container.innerHTML = '';
+
+        if (state.savedSounds.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        state.savedSounds.forEach(function (item) {
+          const card = document.createElement('div');
+          card.className = 'saved-card';
+
+          const top = document.createElement('div');
+          top.className = 'saved-card-top';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'saved-name';
+          nameSpan.textContent = item.name;
+          const srcBadge = document.createElement('span');
+          srcBadge.className = 'badge ' + (item.source === 'captured' ? 'badge-orange' : 'badge-sky');
+          srcBadge.textContent = item.source === 'captured' ? 'ろくおん' : 'てがき';
+          top.append(nameSpan, srcBadge);
+          card.appendChild(top);
+
+          const thumb = document.createElement('canvas');
+          thumb.width = 240;
+          thumb.height = 54;
+          thumb.className = 'saved-thumb';
+          const tctx = thumb.getContext('2d');
+          if (tctx && Array.isArray(item.wave) && item.wave.length > 1) {
+            tctx.strokeStyle = item.source === 'captured' ? '#fb923c' : '#38bdf8';
+            tctx.lineWidth = 2.5;
+            tctx.beginPath();
+            for (let i = 0; i < item.wave.length; i++) {
+              const x = (i / (item.wave.length - 1)) * 240;
+              const y = 27 - item.wave[i] * 21;
+              if (i === 0) tctx.moveTo(x, y);
+              else tctx.lineTo(x, y);
+            }
+            tctx.stroke();
+          }
+          card.appendChild(thumb);
+
+          const row1 = document.createElement('div');
+          row1.style.cssText = 'display:flex; gap:6px;';
+          const safeName = String(item.name || 'oto').replace(/[\\/:*?"<>|]/g, '_');
+
+          const btnPlay = document.createElement('button');
+          btnPlay.type = 'button';
+          btnPlay.className = 'btn btn-pink btn-sm';
+          btnPlay.style.flex = '1';
+          btnPlay.textContent = '▶ きく';
+          btnPlay.addEventListener('click', function () {
+            playPreviewSound(new Float32Array(item.wave), 0.8);
+          });
+
+          const btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'btn btn-sky btn-sm';
+          btnLoad.style.flex = '1';
+          btnLoad.textContent = 'よみこむ';
+          btnLoad.addEventListener('click', function () {
+            stopStepHarmonics();
+            state.wave = new Float32Array(item.wave);
+            state.harmonicsEnabled.fill(true);
+            computeHarmonicsFromWave();
+            updateHarmonicToggleUI();
+            switchTab('draw');
+            showToast('「' + item.name + '」をよみこんだよ！');
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-slate-soft btn-sm';
+          btnDel.textContent = 'さくじょ';
+          btnDel.addEventListener('click', function () {
+            state.savedSounds = state.savedSounds.filter(function (s) { return s.id !== item.id; });
+            persistSavedSounds();
+            renderSavedList();
+            showToast('さくじょしました');
+          });
+          row1.append(btnPlay, btnLoad, btnDel);
+          card.appendChild(row1);
+
+          const row2 = document.createElement('div');
+          row2.style.cssText = 'display:flex; gap:6px; padding-top:6px; border-top:1px solid #fbcfe8;';
+
+          const bWav = document.createElement('button');
+          bWav.type = 'button';
+          bWav.className = 'btn btn-amber-soft btn-sm';
+          bWav.style.flex = '1';
+          bWav.textContent = '🔊 WAV';
+          bWav.addEventListener('click', function () {
+            exportWaveAsWav(new Float32Array(item.wave), state.freq, 2.0, safeName + '.wav');
+          });
+
+          const bPng = document.createElement('button');
+          bPng.type = 'button';
+          bPng.className = 'btn btn-sky-soft btn-sm';
+          bPng.style.flex = '1';
+          bPng.textContent = '🖼️ PNG';
+          bPng.addEventListener('click', function () {
+            exportWaveAsPng(new Float32Array(item.wave), item.name, safeName + '.png', item.source === 'captured' ? '#fb923c' : '#38bdf8');
+          });
+
+          const bJson = document.createElement('button');
+          bJson.type = 'button';
+          bJson.className = 'btn btn-purple-soft btn-sm';
+          bJson.style.flex = '1';
+          bJson.textContent = '📄 JSON';
+          bJson.addEventListener('click', function () {
+            const h = computeHarmonicsArray(new Float32Array(item.wave));
+            exportDataAsJson(new Float32Array(item.wave), h, item.name, state.freq, safeName + '.json');
+          });
+
+          row2.append(bWav, bPng, bJson);
+          card.appendChild(row2);
+          container.appendChild(card);
+        });
+      }
+
+      // =========================================================
+      // タブ切り替え & モーダル
+      // =========================================================
+      function switchTab(mode) {
+        const tabDraw = el('tab-draw');
+        const tabSee = el('tab-see');
+        const tabBox = el('tab-box');
+        const panelDraw = el('panel-draw');
+        const panelSee = el('panel-see');
+        const panelBox = el('panel-box');
+        if (!tabDraw || !tabSee || !tabBox || !panelDraw || !panelSee || !panelBox) return;
+
+        panelDraw.classList.add('hidden');
+        panelSee.classList.add('hidden');
+        panelBox.classList.add('hidden');
+
+        tabDraw.className = 'tab-btn';
+        tabSee.className = 'tab-btn';
+        tabBox.className = 'tab-btn';
+
+        tabDraw.setAttribute('aria-selected', 'false');
+        tabSee.setAttribute('aria-selected', 'false');
+        tabBox.setAttribute('aria-selected', 'false');
+
+        if (mode === 'draw') {
+          panelDraw.classList.remove('hidden');
+          tabDraw.className = 'tab-btn active-draw';
+          tabDraw.setAttribute('aria-selected', 'true');
+          renderDrawCanvas();
+          renderHarmonicsCanvas();
+        } else if (mode === 'see') {
+          panelSee.classList.remove('hidden');
+          tabSee.className = 'tab-btn active-see';
+          tabSee.setAttribute('aria-selected', 'true');
+          stopMainSound();
+          stopStepHarmonics();
+          renderCaptureCanvases();
+        } else {
+          panelBox.classList.remove('hidden');
+          tabBox.className = 'tab-btn active-box';
+          tabBox.setAttribute('aria-selected', 'true');
+          stopMainSound();
+          stopStepHarmonics();
+          renderSavedList();
+        }
+      }
+
+      function openSaveModal(source) {
+        state.pendingSaveSource = source;
+        const modal = el('save-modal');
+        const input = el('save-name-input');
+        if (!modal || !input) return;
+        input.value = source === 'captured'
+          ? 'ろくおんのおと ' + (state.savedSounds.length + 1)
+          : 'てがきのおと ' + (state.savedSounds.length + 1);
+        modal.classList.remove('hidden');
+        input.focus();
+        input.select();
+      }
+
+      // =========================================================
+      // 初期化（DOMContentLoaded内で全存在チェック付き）
+      // =========================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        // タブ
+        const tabDraw = el('tab-draw');
+        const tabSee = el('tab-see');
+        const tabBox = el('tab-box');
+        if (tabDraw) tabDraw.addEventListener('click', function () { switchTab('draw'); });
+        if (tabSee) tabSee.addEventListener('click', function () { switchTab('see'); });
+        if (tabBox) tabBox.addEventListener('click', function () { switchTab('box'); });
+
+        // 手書き波形キャンバス操作
+        const drawCanvas = el('draw-canvas');
+        if (drawCanvas) {
+          let isDrawing = false;
+          let lastIdx = null;
+          function onDrawMove(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPointerPos(e, drawCanvas);
+            const idx = Math.max(0, Math.min(WAVE_SAMPLES - 1, Math.round((pos.x / pos.w) * (WAVE_SAMPLES - 1))));
+            const val = Math.max(-1, Math.min(1, (pos.h / 2 - pos.y) / (pos.h * 0.42)));
+            if (lastIdx !== null && lastIdx !== idx) {
+              const minI = Math.min(lastIdx, idx);
+              const maxI = Math.max(lastIdx, idx);
+              const startVal = state.wave[lastIdx];
+              for (let i = minI; i <= maxI; i++) {
+                const ratio = (i - lastIdx) / (idx - lastIdx);
+                state.wave[i] = startVal + (val - startVal) * ratio;
+              }
+            } else {
+              state.wave[idx] = val;
+            }
+            lastIdx = idx;
+            stopStepHarmonics();
+            state.harmonicsEnabled.fill(true);
+            computeHarmonicsFromWave();
+            updateHarmonicToggleUI();
+            renderDrawCanvas();
+            renderHarmonicsCanvas();
+            updatePlayingWaveform();
+          }
+          drawCanvas.addEventListener('pointerdown', function (e) {
+            isDrawing = true;
+            lastIdx = null;
+            if (drawCanvas.setPointerCapture) {
+              try { drawCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            onDrawMove(e);
+          });
+          drawCanvas.addEventListener('pointermove', onDrawMove);
+          drawCanvas.addEventListener('pointerup', function () { isDrawing = false; lastIdx = null; });
+          drawCanvas.addEventListener('pointercancel', function () { isDrawing = false; lastIdx = null; });
+        }
+
+        // 倍音スペクトルキャンバス操作
+        const harmCanvas = el('harmonics-canvas');
+        if (harmCanvas) {
+          let isDraggingH = false;
+          function onHarmMove(e) {
+            if (!isDraggingH) return;
+            e.preventDefault();
+            const pos = getPointerPos(e, harmCanvas);
+            const padBottom = 26;
+            const padTop = 14;
+            const chartH = Math.max(10, pos.h - padBottom - padTop);
+            const idx = Math.max(0, Math.min(NUM_HARMONICS - 1, Math.floor((pos.x / pos.w) * NUM_HARMONICS)));
+            const val = Math.max(0, Math.min(1, (pos.h - padBottom - pos.y) / chartH));
+            setHarmonicAmplitude(idx, val);
+            computeWaveFromHarmonics();
+            updateHarmonicToggleUI();
+            renderHarmonicsCanvas();
+            renderDrawCanvas();
+            updatePlayingWaveform();
+          }
+          harmCanvas.addEventListener('pointerdown', function (e) {
+            isDraggingH = true;
+            if (harmCanvas.setPointerCapture) {
+              try { harmCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            onHarmMove(e);
+          });
+          harmCanvas.addEventListener('pointermove', onHarmMove);
+          harmCanvas.addEventListener('pointerup', function () { isDraggingH = false; });
+          harmCanvas.addEventListener('pointercancel', function () { isDraggingH = false; });
+        }
+
+        // キャプチャ波形のドラッグ選択
+        const capCanvas = el('capture-canvas');
+        if (capCanvas) {
+          let isDraggingCap = false;
+          function onCapDrag(e) {
+            if (!isDraggingCap || !state.capturedData) return;
+            e.preventDefault();
+            const pos = getPointerPos(e, capCanvas);
+            const vStart = state.capViewStart;
+            const vLen = Math.max(16, state.capViewLength || state.capturedData.length);
+            const maxStart = Math.max(0, state.capturedData.length - state.cropLength);
+            const targetCenter = vStart + (pos.x / pos.w) * vLen;
+            const newStart = Math.max(0, Math.min(maxStart, Math.round(targetCenter - state.cropLength / 2)));
+            state.cropStart = newStart;
+            const sSlider = el('crop-start-slider');
+            if (sSlider) sSlider.value = String(newStart);
+            renderCaptureCanvases();
+          }
+          capCanvas.addEventListener('pointerdown', function (e) {
+            isDraggingCap = true;
+            if (capCanvas.setPointerCapture) {
+              try { capCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            onCapDrag(e);
+          });
+          capCanvas.addEventListener('pointermove', onCapDrag);
+          capCanvas.addEventListener('pointerup', function () { isDraggingCap = false; });
+          capCanvas.addEventListener('pointercancel', function () { isDraggingCap = false; });
+        }
+
+        // プリセット・リセットボタン
+        document.querySelectorAll('.preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyPresetWave(btn.dataset.preset);
+          });
+        });
+
+        const btnClear = el('btn-clear-wave');
+        if (btnClear) {
+          btnClear.addEventListener('click', function () {
+            stopStepHarmonics();
+            state.wave.fill(0);
+            state.originalWave.fill(0);
+            state.harmReal.fill(0);
+            state.harmImag.fill(0);
+            state.harmonics.fill(0);
+            state.harmonicsEnabled.fill(true);
+            updateHarmonicToggleUI();
+            renderDrawCanvas();
+            renderHarmonicsCanvas();
+            updatePlayingWaveform();
+          });
+        }
+
+        // 倍音個別ON/OFFトグルボタンの生成
+        const harmToggleWrap = el('harmonic-toggles');
+        if (harmToggleWrap) {
+          for (let i = 0; i < NUM_HARMONICS; i++) {
+            const tb = document.createElement('button');
+            tb.type = 'button';
+            tb.className = 'harm-toggle-btn is-on' + (i === 0 ? ' is-fundamental' : '');
+            tb.dataset.idx = String(i);
+            tb.textContent = String(i + 1);
+            tb.setAttribute('aria-label', (i + 1) + 'ばいおん オンオフ');
+            tb.setAttribute('aria-pressed', 'true');
+            tb.addEventListener('click', function () {
+              stopStepHarmonics();
+              const idx = Number(tb.dataset.idx);
+              state.harmonicsEnabled[idx] = !state.harmonicsEnabled[idx];
+              computeWaveFromHarmonics();
+              updateHarmonicToggleUI();
+              renderHarmonicsCanvas();
+              renderDrawCanvas();
+              updatePlayingWaveform();
+            });
+            harmToggleWrap.appendChild(tb);
+          }
+        }
+
+        // 倍音一括ボタン
+        const btnHarmAllOn = el('btn-harm-all-on');
+        if (btnHarmAllOn) {
+          btnHarmAllOn.addEventListener('click', function () {
+            stopStepHarmonics();
+            state.harmonicsEnabled.fill(true);
+            computeWaveFromHarmonics();
+            updateHarmonicToggleUI();
+            renderHarmonicsCanvas();
+            renderDrawCanvas();
+            updatePlayingWaveform();
+          });
+        }
+
+        const btnHarmAllOff = el('btn-harm-all-off');
+        if (btnHarmAllOff) {
+          btnHarmAllOff.addEventListener('click', function () {
+            stopStepHarmonics();
+            state.harmonicsEnabled.fill(false);
+            computeWaveFromHarmonics();
+            updateHarmonicToggleUI();
+            renderHarmonicsCanvas();
+            renderDrawCanvas();
+            updatePlayingWaveform();
+          });
+        }
+
+        const btnHarmStep = el('btn-harm-step');
+        if (btnHarmStep) {
+          btnHarmStep.addEventListener('click', toggleStepHarmonics);
+        }
+
+        const btnResetH = el('btn-reset-harmonics');
+        if (btnResetH) {
+          btnResetH.addEventListener('click', function () {
+            stopStepHarmonics();
+            state.harmReal.fill(0);
+            state.harmImag.fill(0);
+            state.harmImag[0] = 1;
+            state.harmonics.fill(0);
+            state.harmonics[0] = 1;
+            state.harmonicsEnabled.fill(true);
+            computeWaveFromHarmonics();
+            updateHarmonicToggleUI();
+            renderHarmonicsCanvas();
+            renderDrawCanvas();
+            updatePlayingWaveform();
+          });
+        }
+
+        // 再生・音高・音量
+        const btnPlay = el('btn-toggle-play');
+        if (btnPlay) {
+          btnPlay.addEventListener('click', function () {
+            if (state.isPlaying) stopMainSound();
+            else startMainSound();
+          });
+        }
+
+        const freqSlider = el('freq-slider');
+        if (freqSlider) {
+          freqSlider.addEventListener('input', function (e) {
+            state.freq = Number(e.target.value) || 440;
+            updateFreqDisplay(state.freq);
+            if (mainOsc && audioCtx) {
+              try { mainOsc.frequency.setValueAtTime(state.freq, audioCtx.currentTime); } catch (err) {}
+            }
+          });
+        }
+
+        const volSlider = el('volume-slider');
+        if (volSlider) {
+          volSlider.addEventListener('input', function (e) {
+            state.volume = Number(e.target.value);
+            const vd = el('vol-display');
+            if (vd) vd.textContent = Math.round(state.volume * 100) + ' %';
+            if (masterGain && audioCtx) {
+              try { masterGain.gain.setValueAtTime(state.volume, audioCtx.currentTime); } catch (err) {}
+            }
+          });
+        }
+
+        // ミニ鍵盤生成
+        const piano = el('piano-keys');
+        if (piano) {
+          PIANO_NOTES.forEach(function (note) {
+            const key = document.createElement('button');
+            key.type = 'button';
+            key.className = 'piano-key';
+            key.style.backgroundColor = note.bg;
+            key.style.borderColor = note.border;
+            key.style.color = note.color;
+            key.textContent = note.label;
+
+            function press(e) {
+              e.preventDefault();
+              key.classList.add('active');
+              state.freq = Math.round(note.freq);
+              if (freqSlider) freqSlider.value = String(note.freq);
+              updateFreqDisplay(note.freq);
+              startMainSound(note.freq);
+            }
+            function release() {
+              key.classList.remove('active');
+              stopMainSound();
+            }
+            key.addEventListener('pointerdown', press);
+            key.addEventListener('pointerup', release);
+            key.addEventListener('pointerleave', release);
+            key.addEventListener('pointercancel', release);
+            piano.appendChild(key);
+          });
+        }
+
+        // オシロスコープボタン
+        const bMic = el('btn-start-mic');
+        const bDemo = el('btn-start-demo');
+        const bStop = el('btn-stop-scope');
+        const bRec = el('btn-record-3s');
+        const bAuto = el('btn-auto-detect');
+        const bCapAutoZ = el('btn-cap-auto-zoom');
+        const bCapFull = el('btn-cap-full-view');
+        const dSel = el('demo-wave-select');
+        const bAutoZoom = el('btn-auto-zoom');
+        const zSlider = el('scope-zoom-slider');
+        const zVal = el('scope-zoom-val');
+
+        if (bMic) bMic.addEventListener('click', startMicScope);
+        if (bDemo) bDemo.addEventListener('click', function () { startDemoScope(); });
+        if (bStop) bStop.addEventListener('click', stopScope);
+        if (bRec) bRec.addEventListener('click', startRecord3s);
+        if (bAuto) bAuto.addEventListener('click', autoDetectOnePeriod);
+        if (bCapAutoZ) {
+          bCapAutoZ.addEventListener('click', function () {
+            state.capViewMode = 'auto';
+            applyCaptureAutoView();
+          });
+        }
+        if (bCapFull) {
+          bCapFull.addEventListener('click', function () {
+            state.capViewMode = 'full';
+            applyCaptureAutoView();
+          });
+        }
+        if (dSel) {
+          dSel.addEventListener('change', function () {
+            if (state.scopeMode === 'demo') startDemoScope();
+          });
+        }
+
+        // デモ音源の音程切替ボタン（ド・ミ・ラ・たかいド）
+        const pitchBtns = document.querySelectorAll('.demo-pitch-btn');
+        pitchBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.demoFreq = Number(btn.dataset.freq) || 440;
+            pitchBtns.forEach(function (b) {
+              b.className = b === btn
+                ? 'btn btn-sky btn-sm demo-pitch-btn'
+                : 'btn btn-sky-soft btn-sm demo-pitch-btn';
+            });
+            if (state.scopeMode === 'demo' && demoOsc && audioCtx) {
+              try {
+                demoOsc.frequency.setValueAtTime(state.demoFreq, audioCtx.currentTime);
+              } catch (err) {
+                startDemoScope();
+              }
+            }
+          });
+        });
+
+        if (bAutoZoom && zSlider) {
+          bAutoZoom.addEventListener('click', function () {
+            state.autoZoomEnabled = !state.autoZoomEnabled;
+            bAutoZoom.setAttribute('aria-pressed', state.autoZoomEnabled ? 'true' : 'false');
+            if (state.autoZoomEnabled) {
+              bAutoZoom.className = 'btn btn-emerald';
+              bAutoZoom.textContent = '🎯 3〜4しゅうき 自動調整：ON';
+              zSlider.disabled = true;
+            } else {
+              bAutoZoom.className = 'btn btn-slate-soft';
+              bAutoZoom.textContent = '🎯 3〜4しゅうき 自動調整：OFF';
+              zSlider.disabled = false;
+            }
+          });
+        }
+        if (zSlider && zVal) {
+          zSlider.addEventListener('input', function (e) {
+            state.manualWindowMs = Number(e.target.value) || 16;
+            zVal.textContent = state.manualWindowMs.toFixed(1) + ' ms';
+          });
+        }
+
+        // 試聴ボタン（1周期 / 録音ぜんぶ）
+        const bPlayCrop = el('btn-play-crop');
+        const bPlayRaw = el('btn-play-raw');
+        if (bPlayCrop) {
+          bPlayCrop.addEventListener('click', function () {
+            if (!state.capturedData) {
+              showToast('さきに3びょうろくおんをしてね！', true);
+              return;
+            }
+            playPreviewSound(getCroppedWaveArray(), 1.0);
+          });
+        }
+        if (bPlayRaw) {
+          bPlayRaw.addEventListener('click', function () {
+            if (!state.rawRecordedSamples) {
+              showToast('さきに3びょうろくおんをしてね！', true);
+              return;
+            }
+            playRawSamples(state.rawRecordedSamples, state.rawSampleRate);
+          });
+        }
+
+        // 切り出しスライダー
+        const sStart = el('crop-start-slider');
+        const sLen = el('crop-len-slider');
+        if (sStart) {
+          sStart.addEventListener('input', function (e) {
+            state.cropStart = Number(e.target.value) || 0;
+            renderCaptureCanvases();
+          });
+        }
+        if (sLen) {
+          sLen.addEventListener('input', function (e) {
+            state.cropLength = Number(e.target.value) || 64;
+            renderCaptureCanvases();
+          });
+        }
+
+        // 『音をかく』へ送る
+        const bSend = el('btn-send-to-draw');
+        if (bSend) {
+          bSend.addEventListener('click', function () {
+            if (!state.capturedData) return;
+            stopStepHarmonics();
+            state.wave = getCroppedWaveArray();
+            state.harmonicsEnabled.fill(true);
+            computeHarmonicsFromWave();
+            updateHarmonicToggleUI();
+            switchTab('draw');
+            showToast('ぬきだした1しゅうきを『音をかく』におくったよ！');
+          });
+        }
+
+        // 保存モーダル
+        const bSaveDrawn = el('btn-save-drawn');
+        const bSaveCap = el('btn-save-captured');
+        const bCancel = el('btn-cancel-save');
+        const bConfirm = el('btn-confirm-save');
+        if (bSaveDrawn) bSaveDrawn.addEventListener('click', function () { openSaveModal('drawn'); });
+        if (bSaveCap) bSaveCap.addEventListener('click', function () { openSaveModal('captured'); });
+        if (bCancel) {
+          bCancel.addEventListener('click', function () {
+            const m = el('save-modal');
+            if (m) m.classList.add('hidden');
+            showToast('「' + name + '」をきろくにほぞんしたよ！');
+          });
+        }
+        if (bConfirm) {
+          bConfirm.addEventListener('click', function () {
+            const input = el('save-name-input');
+            const name = (input && input.value.trim()) ? input.value.trim() : 'わたしのおと';
+            const waveData = state.pendingSaveSource === 'captured' ? getCroppedWaveArray() : state.wave;
+            state.savedSounds.unshift({
+              id: String(Date.now()),
+              name: name,
+              source: state.pendingSaveSource,
+              wave: Array.from(waveData),
+            });
+            persistSavedSounds();
+            renderSavedList();
+            const m = el('save-modal');
+            if (m) m.classList.add('hidden');
+            showToast('「' + name + '」をおとボックスにほぞんしたよ！');
+          });
+        }
+
+        // エクスポートボタン（『音をかく』）
+        const eDrawPng = el('btn-export-draw-png');
+        const eDrawJson = el('btn-export-draw-json');
+        const eDrawCsv = el('btn-export-draw-csv');
+        const eDrawWav = el('btn-export-draw-wav');
+        if (eDrawPng) eDrawPng.addEventListener('click', function () {
+          exportWaveAsPng(state.wave, 'てがきはけい（' + Math.round(state.freq) + 'Hz）', 'oto_no_lab_wave.png', '#38bdf8');
+        });
+        if (eDrawJson) eDrawJson.addEventListener('click', function () {
+          exportDataAsJson(state.wave, state.harmonics, 'てがきはけい', Math.round(state.freq), 'oto_no_lab_wave.json');
+        });
+        if (eDrawCsv) eDrawCsv.addEventListener('click', function () {
+          exportDataAsCsv(state.wave, state.harmonics, 'oto_no_lab_wave.csv');
+        });
+        if (eDrawWav) eDrawWav.addEventListener('click', function () {
+          exportWaveAsWav(state.wave, state.freq, 2.0, 'oto_no_lab_' + Math.round(state.freq) + 'Hz.wav');
+        });
+
+        // JSON読み込み（バリデーション付き）
+        const impTrigger = el('btn-import-json-trigger');
+        const impInput = el('import-json-input');
+        if (impTrigger && impInput) {
+          impTrigger.addEventListener('click', function () { impInput.click(); });
+          impInput.addEventListener('change', function (e) {
+            const file = e.target && e.target.files ? e.target.files[0] : null;
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              try {
+                const parsed = JSON.parse(String(reader.result));
+                if (!parsed || !Array.isArray(parsed.waveSamples) || parsed.waveSamples.length < 4) {
+                  showToast('このJSONファイルはよみこめなかったよ', true);
+                  return;
+                }
+                for (let i = 0; i < WAVE_SAMPLES; i++) {
+                  const idx = Math.floor((i / WAVE_SAMPLES) * parsed.waveSamples.length);
+                  const val = Number(parsed.waveSamples[idx]);
+                  state.wave[i] = Number.isFinite(val) ? Math.max(-1, Math.min(1, val)) : 0;
+                }
+                stopStepHarmonics();
+                state.harmonicsEnabled.fill(true);
+                computeHarmonicsFromWave();
+                updateHarmonicToggleUI();
+                if (parsed.freq && Number.isFinite(Number(parsed.freq))) {
+                  state.freq = Math.max(110, Math.min(880, Number(parsed.freq)));
+                  if (freqSlider) freqSlider.value = String(state.freq);
+                  updateFreqDisplay(state.freq);
+                }
+                renderDrawCanvas();
+                renderHarmonicsCanvas();
+                updatePlayingWaveform();
+                showToast('JSONデータをよみこんだよ！');
+              } catch (err) {
+                showToast('JSONファイルのけいしきがただしくありません', true);
+              } finally {
+                e.target.value = '';
+              }
+            };
+            reader.onerror = function () {
+              showToast('ファイルのよみこみにしっぱいしました', true);
+            };
+            reader.readAsText(file);
+          });
+        }
+
+        // エクスポートボタン（『音をみる』）
+        const eCapPng = el('btn-export-capture-png');
+        const eCapJson = el('btn-export-capture-json');
+        const eCapWavRaw = el('btn-export-capture-wav-raw');
+        const eCapWavLoop = el('btn-export-capture-wav-loop');
+        if (eCapPng) eCapPng.addEventListener('click', exportCaptureAsPng);
+        if (eCapJson) {
+          eCapJson.addEventListener('click', function () {
+            if (!state.capturedData) {
+              showToast('さきに3びょうろくおんをしてね！', true);
+              return;
+            }
+            const cropped = getCroppedWaveArray();
+            const h = computeHarmonicsArray(cropped);
+            exportDataAsJson(cropped, h, 'ろくおん1しゅうき', Math.round(state.detectedFreq || state.freq), 'oto_no_lab_capture.json');
+          });
+        }
+        if (eCapWavRaw) {
+          eCapWavRaw.addEventListener('click', function () {
+            if (!state.rawRecordedSamples) {
+              showToast('さきに3びょうろくおんをしてね！', true);
+              return;
+            }
+            triggerDownload(encodeSamplesToWavBlob(state.rawRecordedSamples, state.rawSampleRate), 'oto_no_lab_raw_capture.wav');
+            showToast('WAV（ろくおん）をほぞんしたよ！');
+          });
+        }
+        if (eCapWavLoop) {
+          eCapWavLoop.addEventListener('click', function () {
+            if (!state.capturedData) {
+              showToast('さきに3びょうろくおんをしてね！', true);
+              return;
+            }
+            exportWaveAsWav(getCroppedWaveArray(), state.freq, 2.0, 'oto_no_lab_loop_' + Math.round(state.freq) + 'Hz.wav');
+          });
+        }
+
+        // リサイズ対応
+        window.addEventListener('resize', function () {
+          renderDrawCanvas();
+          renderHarmonicsCanvas();
+          renderCaptureCanvases();
+        });
+
+        // 初期描画
+        applyPresetWave('sine');
+        loadSavedSounds();
+      });
+    })();
+  </script>
+</body>
+</html>
